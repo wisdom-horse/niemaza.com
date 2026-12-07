@@ -52,19 +52,25 @@ header {
   font-family: "ArbutusSlab", serif;
 }
 
-/* 4. Siatka zdjęć */
+/* 4. Galeria zdjęć – rzędy bez przycinania */
 .galeria {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 1rem;
   padding: 0 2rem;
 }
 
 .galeria img {
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
+  flex: var(--r) 1 calc(var(--r) * 300px);
+  min-width: 0;
+  height: auto;
   display: block;
+}
+
+.galeria::after {
+  content: "";
+  flex-grow: 1000000;
 }
 
 /* 5. Stopka */
