@@ -1,7 +1,7 @@
 /* 1. Rejestrujemy czcionkę Arbutus Slab */
 @font-face {
   font-family: "ArbutusSlab";
-  src: url("fonts/ArbutusSlab-Bold.ttf");
+  src: url("fonts/ArbutusSlab-Regular.ttf");
 }
 
 @font-face {
@@ -22,6 +22,7 @@
   font-family: "Lato";
   src: url("fonts/Lato-LightItalic.ttf");
   font-weight: 300;
+  fonst-style: italic;
   font-display: swap;
 }
 
@@ -29,6 +30,7 @@
   font-family: "Lato";
   src: url("fonts/Lato-Italic.ttf");
   font-weight: 400;
+  font-style: italic;
   font-display: swap;
 }
 
