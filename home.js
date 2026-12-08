@@ -6,11 +6,11 @@ const MIEJSCA = ["a", "b", "c", "d", "e", "f"]; // pola siatki wokół logo (sty
 ALBUMS.forEach((album, i) => scena.append(stworzStos(album, i)));
 
 // Animacja wejścia (tylko przy pierwszym otwarciu – patrz skrypt w index.html):
-// najpierw samo logo, a gdy okładki są wczytane, spokojnie pojawia się reszta.
+// najpierw logo z tekstem „o mnie”, a gdy okładki są wczytane, spokojnie pojawia się reszta.
 // Czekamy tylko na okładki – zdjęcia pod spodem prawie nie widać, dochodzą w tle.
 if (document.documentElement.classList.contains("intro")) {
   const start = performance.now();
-  const MIN_CZAS_LOGO = 1000; // logo jest samo co najmniej przez sekundę
+  const MIN_CZAS_LOGO = 1000; // logo z „o mnie” jest samo co najmniej przez sekundę
   const MAKS_CZEKANIE = 6000; // przy bardzo wolnym łączu nie czekamy w nieskończoność
 
   Promise.race([wczytane(scena.querySelectorAll(".karta--1 img")), czekaj(MAKS_CZEKANIE)])

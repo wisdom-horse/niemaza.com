@@ -227,13 +227,13 @@ a {
 
 /* ---------- 5. Animacja wejścia (tylko pierwsze otwarcie strony) ----------
    Klasy "intro" i "intro-koniec" ustawiają index.html i home.js.
-   Najpierw samo logo, a gdy zdjęcia są wczytane – spokojnie dochodzi reszta. */
+   Najpierw logo z tekstem „o mnie”, a gdy zdjęcia są wczytane – spokojnie dochodzi reszta. */
 
-.intro .logo--duze {
+.intro .logo--duze,
+.intro .omnie {
   animation: pojaw 1.2s ease both;
 }
 
-.intro .omnie,
 .intro .stopka,
 .intro .stos {
   opacity: 0;
@@ -243,7 +243,6 @@ a {
   transform: translateY(4px);
 }
 
-.intro.intro-koniec .omnie,
 .intro.intro-koniec .stopka,
 .intro.intro-koniec .stos {
   opacity: 1;
