@@ -7,6 +7,14 @@
 
 @font-face {
   font-family: "Lato";
+  src: url("fonts/Lato-Thin.ttf");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
   src: url("fonts/Lato-Light.ttf");
   font-weight: 300;
   font-style: normal;
@@ -18,6 +26,14 @@
   src: url("fonts/Lato-Regular.ttf");
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: url("fonts/Lato-ThinItalic.ttf");
+  font-weight: 200;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -53,7 +69,7 @@ body {
   background: var(--tlo);
   color: var(--tekst);
   font-family: "Lato", sans-serif;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.6;
 }
 
@@ -99,15 +115,7 @@ a {
 
 .omnie {
   max-width: 34ch;
-  margin: 2.5rem auto 0;
-}
-
-.omnie h2 {
-  font-weight: 300;
-  font-style: italic;
-  font-size: 1.1rem;
-  margin: 0 0 0.5rem;
-  color: var(--przygaszony);
+  margin: 1rem auto 0;
 }
 
 .omnie p {
@@ -115,12 +123,12 @@ a {
 }
 
 /* Rozrzucenie stosów: górne i dolne przysunięte do środka, boczne lekko na zewnątrz */
-.stos:nth-of-type(1) { --dx: 45%;  --dy: 3rem; }
-.stos:nth-of-type(2) { --dx: -45%; --dy: 3.5rem; }
-.stos:nth-of-type(3) { --dx: -8%;  --dy: 0; }
-.stos:nth-of-type(4) { --dx: 10%;  --dy: 0.5rem; }
-.stos:nth-of-type(5) { --dx: 45%;  --dy: -3rem; }
-.stos:nth-of-type(6) { --dx: -45%; --dy: -2.5rem; }
+.stos:nth-of-type(1) { --dx: 60%;  --dy: 3rem; }
+.stos:nth-of-type(2) { --dx: -60%; --dy: 3.5rem; }
+.stos:nth-of-type(3) { --dx: -20%;  --dy: 0; }
+.stos:nth-of-type(4) { --dx: 20%;  --dy: 0.5rem; }
+.stos:nth-of-type(5) { --dx: 60%;  --dy: -3rem; }
+.stos:nth-of-type(6) { --dx: -60%; --dy: -2.5rem; }
 
 /* ---------- 4. Stos zdjęć ---------- */
 .stos {
@@ -131,12 +139,6 @@ a {
   width: min(100%, 280px);
   text-decoration: none;
   text-align: center;
-  animation: plywanie calc(6s + var(--i) * 0.7s) ease-in-out calc(var(--i) * -1.3s) infinite alternate;
-}
-
-@keyframes plywanie {
-  from { transform: translate(-4px, -8px) rotate(-1deg); }
-  to   { transform: translate(4px, 8px) rotate(1deg); }
 }
 
 .stos__karty {
@@ -176,13 +178,13 @@ a {
 
 .stos:hover .karta--2,
 .stos:focus-visible .karta--2 {
-  transform: translate(22%, -6%) rotate(8deg);
+  transform: translate(2%, -6%) rotate(4deg);
   filter: brightness(0.9);
 }
 
 .stos:hover .karta--3,
 .stos:focus-visible .karta--3 {
-  transform: translate(-22%, 4%) rotate(-8deg);
+  transform: translate(-2%, 4%) rotate(-4deg);
   filter: brightness(0.85);
 }
 
