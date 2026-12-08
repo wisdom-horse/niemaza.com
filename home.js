@@ -32,6 +32,18 @@ ALBUMS.forEach((album, i) => {
   `;
   scena.appendChild(stos);
 
+  // Po najechaniu na stos (albo dotknięciu) zaczynamy pobierać pierwsze zdjęcie galerii,
+  // więc po kliknięciu jest już gotowe.
+  let pobrane = false;
+  const pobierz = () => {
+    if (pobrane) return;
+    pobrane = true;
+    new Image().src = photoUrl(album, 1);
+  };
+  stos.addEventListener("mouseenter", pobierz);
+  stos.addEventListener("touchstart", pobierz, { passive: true });
+  stos.addEventListener("focus", pobierz);
+
   // Stos pojawia się dopiero, gdy wszystkie jego zdjęcia są gotowe – bez migania.
   const obrazki = [...stos.querySelectorAll("img")];
   Promise.all(

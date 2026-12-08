@@ -255,25 +255,20 @@ a {
 }
 
 /* ramka ma dokładnie rozmiar zdjęcia – strzałki leżą na zdjęciu */
+/* stała ramka na zdjęcie: strzałki są zawsze w tym samym miejscu, niezależnie od kształtu zdjęcia */
 .ramka {
   position: relative;
-  max-width: 100%;
-  min-width: 12rem;
-  min-height: 12rem;
+  width: 100%;
+  height: calc(100vh - 8rem);
+  height: calc(100dvh - 8rem);
+  min-height: 300px;
 }
 
 .ramka img {
   display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: calc(100vh - 8rem);
-  max-height: calc(100dvh - 8rem);
-  transition: opacity 0.25s;
-}
-
-.ramka img.znika {
-  opacity: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .strzalka {
@@ -305,6 +300,11 @@ a {
 .ramka:hover .strzalka,
 .strzalka:focus-visible {
   opacity: 1;
+}
+
+/* widok galerii ma trochę ciemniejsze tło */
+.strona-albumu {
+  --tlo: #121212;
 }
 
 .strzalka:hover,
@@ -369,7 +369,38 @@ a {
   font-size: 0.8rem;
 }
 
-/* ---------- 7. Mniejsze ekrany ---------- */
+/* ---------- 7. Strona główna mieści się na jednym ekranie (komputer) ---------- */
+@media (min-width: 901px) {
+  .strona-glowna {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .strona-glowna .scena {
+    flex: 1;
+    min-height: 0;
+    gap: 1.25rem 3rem;
+    padding: 1.5rem 2rem 0.5rem;
+  }
+
+  /* wielkość stosów zależy od wysokości okna – im niższy ekran, tym mniejsze stosy */
+  .strona-glowna .stos {
+    width: min(100%, 280px, max(130px, calc((100vh - 400px) / 2)));
+    width: min(100%, 280px, max(130px, calc((100dvh - 400px) / 2)));
+  }
+
+  .strona-glowna .stos__karty {
+    margin-bottom: 0.75rem;
+  }
+
+  .strona-glowna .stopka {
+    padding: 0.75rem 2rem 1.25rem;
+  }
+}
+
+/* ---------- 8. Mniejsze ekrany ---------- */
 @media (max-width: 900px) {
   .scena {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -394,9 +425,9 @@ a {
     padding: 0 1rem 2rem;
   }
 
-  .ramka img {
-    max-height: 80vh;
-    max-height: 80dvh;
+  .ramka {
+    height: 70vh;
+    height: 70dvh;
   }
 
   .opis {

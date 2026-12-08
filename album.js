@@ -23,24 +23,50 @@ function start() {
     opis.appendChild(p);
   });
 
+  let biezace = 0; // chroni przed pomieszaniem, gdy ktoś szybko klika
+
   function pokaz(nowy) {
-    nr = ((nowy - 1 + album.count) % album.count) + 1; // zawijanie: po ostatnim pierwsze
-    img.classList.add("znika");
-    const src = photoUrl(album, nr);
-    const zapas = new Image();
-    zapas.onload = zapas.onerror = () => {
-      img.src = src;
-      img.alt = `${album.title} – zdjęcie ${nr} z ${album.count}`;
-      img.classList.remove("znika");
-    };
-    zapas.src = src;
+    nr = zawin(nowy);
+    const moje = ++biezace;
+    const pelne = photoUrl(album, nr);
+    const miniatura = `photos/stos/${album.slug}-${nr}.jpg`;
+    img.alt = `${album.title} – zdjęcie ${nr} z ${album.count}`;
     licznik.textContent = `${nr} / ${album.count}`;
     history.replaceState(null, "", `?a=${album.slug}&z=${nr}`);
-    // wczytaj z wyprzedzeniem sąsiednie zdjęcia
-    [nr + 1, nr - 1].forEach((n) => {
-      const s = ((n - 1 + album.count) % album.count) + 1;
-      new Image().src = photoUrl(album, s);
-    });
+
+    const duze = new Image();
+    duze.src = pelne;
+    if (duze.complete && duze.naturalWidth) {
+      // zdjęcie już jest w pamięci – pokaż od razu
+      img.onerror = null;
+      img.src = pelne;
+      wczytajSasiednie();
+      return;
+    }
+    // najpierw błyskawicznie mała miniatura, potem podmiana na pełną jakość
+    img.onerror = () => {
+      img.onerror = null; // brak miniatury (np. nowe zdjęcie) – czekamy na pełne
+      img.removeAttribute("src");
+    };
+    img.src = miniatura;
+    duze.onload = () => {
+      if (moje !== biezace) return;
+      img.onerror = null;
+      img.src = pelne;
+      wczytajSasiednie();
+    };
+    duze.onerror = () => {
+      if (moje === biezace) img.src = pelne;
+    };
+  }
+
+  // sąsiednie zdjęcia pobieramy dopiero, gdy bieżące jest gotowe – nie konkurują o łącze
+  function wczytajSasiednie() {
+    [nr + 1, nr - 1].forEach((n) => (new Image().src = photoUrl(album, zawin(n))));
+  }
+
+  function zawin(n) {
+    return ((n - 1 + album.count) % album.count) + 1; // po ostatnim pierwsze i odwrotnie
   }
 
   document.getElementById("poprzednie").addEventListener("click", () => pokaz(nr - 1));
@@ -54,8 +80,9 @@ function start() {
 
   // przesuwanie palcem na telefonie
   let startX = null;
-  img.addEventListener("touchstart", (e) => (startX = e.touches[0].clientX), { passive: true });
-  img.addEventListener("touchend", (e) => {
+  const ramka = img.parentElement;
+  ramka.addEventListener("touchstart", (e) => (startX = e.touches[0].clientX), { passive: true });
+  ramka.addEventListener("touchend", (e) => {
     if (startX === null) return;
     const dx = e.changedTouches[0].clientX - startX;
     if (Math.abs(dx) > 40) pokaz(dx < 0 ? nr + 1 : nr - 1);
