@@ -3,31 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>niemaza+co.</title>
+  <title>niemaza+co. – fotografia</title>
   <meta name="description" content="niemaza+co. – fotografia ślubna, sesje narzeczeńskie i uroczystości rodzinne.">
-  <link rel="preload" href="fonts/ArbutusSlab-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="fonts/Lato-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="canonical" href="https://niemaza.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="niemaza+co. – fotografia">
+  <meta property="og:description" content="Fotografia ślubna, sesje narzeczeńskie i uroczystości rodzinne.">
+  <meta property="og:image" content="https://niemaza.com/photos/slub-ania-i-kamil-9.jpg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/ArbutusSlab-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Lato-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Animacja wejścia tylko przy pierwszym otwarciu strony w tej karcie.
+    // Przy powrocie z galerii wszystko jest już wczytane, więc pokazujemy od razu.
+    if (!sessionStorage.getItem("intro")) {
+      sessionStorage.setItem("intro", "1");
+      document.documentElement.classList.add("intro");
+    }
+  </script>
 </head>
-<body class="strona-glowna laduje">
+<body class="strona-glowna">
 
   <main class="scena" id="scena">
     <div class="srodek">
       <h1 class="logo logo--duze">niemaza+co.</h1>
-
-      <section class="omnie" aria-label="O mnie">
-        <p>fotografuję od ponad 10 lat. pomagam ludziom uwiecznić ważne dla Nich chwile.</p>
-      </section>
+      <p class="omnie">fotografuję od ponad 10 lat. pomagam ludziom uwiecznić ważne dla Nich chwile.</p>
     </div>
-
-    <!-- Stosy zdjęć wstawia tu skrypt home.js na podstawie albums.js -->
+    <!-- stosy z albumami dokłada home.js na podstawie albums.js -->
   </main>
 
   <footer class="stopka">
-    <a href="mailto:lobaczewskidawid@gmail.com">lobaczewskidawid@gmail.com</a>
-    <span class="kropka" aria-hidden="true">·</span>
+    <a href="mailto:dawid@niemaza.com">dawid@niemaza.com</a>
+    <span aria-hidden="true">·</span>
     <a href="tel:+48888777405">888 777 405</a>
-    <span class="kropka" aria-hidden="true">·</span>
+    <span aria-hidden="true">·</span>
     <span>© 2026 niemaza+co.</span>
   </footer>
 

@@ -1,17 +1,17 @@
 /*
-  ALBUMY – tu edytujesz treść galerii.
+  ALBUMY – tu edytujesz treść strony.
 
-  slug   – początek nazwy plików w folderze photos (np. slub-ania-i-kamil-1.jpg)
-  title  – tytuł wyświetlany pod stosem i w galerii
-  count  – ile jest zdjęć (pliki od -1 do -count). Dodajesz zdjęcie? Zwiększ liczbę.
-  cover  – numer zdjęcia na wierzchu stosu
-  description – Twój opis wydarzenia (może mieć kilka akapitów, oddzielonych \n\n)
+  Każdy album to jedno wydarzenie: jeden stos na stronie głównej i jedna galeria.
 
-  MINIATURY: stosy na stronie głównej używają małych kopii zdjęć z folderu photos/stos/
-  (ta sama nazwa pliku, ok. 640 px). Dzięki nim strona główna ładuje się szybko.
-  Gdy dodasz nowe zdjęcie i zrobisz je okładką, a miniatury nie będzie, strona użyje
-  pełnego zdjęcia – zadziała, tylko wolniej. Miniaturę zrobisz w terminalu na Macu:
-    sips -Z 640 photos/NAZWA.jpg --out photos/stos/NAZWA.jpg
+    slug        – początek nazwy plików w folderze photos, np. "slub-ania-i-kamil"
+                  oznacza pliki slub-ania-i-kamil-1.jpg, slub-ania-i-kamil-2.jpg, …
+    title       – tytuł pod stosem i w galerii
+    count       – ile jest zdjęć (pliki od -1 do -count)
+    cover       – numer zdjęcia, które leży na wierzchu stosu
+    description – Twój opis wydarzenia; nowy akapit zaczynasz od \n\n
+
+  Nowe zdjęcie: wrzuć plik JPG do photos z kolejnym numerem i zwiększ count.
+  Mniejsze wersje zdjęć (miniatury i WebP) serwer robi sam przy każdym wdrożeniu.
 */
 const ALBUMS = [
   {
@@ -58,6 +58,16 @@ const ALBUMS = [
   },
 ];
 
-function photoUrl(album, n) {
-  return `photos/${album.slug}-${n}.jpg`;
+/*
+  Adresy plików jednego zdjęcia. Wersje male/srednie/duze (WebP) tworzy serwer
+  podczas wdrożenia (narzedzia/zdjecia.py). Na Twoim komputerze ich nie ma –
+  wtedy strona sama sięga po oryginalny JPG.
+*/
+function zdjecie(album, nr) {
+  const nazwa = `${album.slug}-${nr}`;
+  return {
+    oryginal: `photos/${nazwa}.jpg`,
+    male: `photos/male/${nazwa}.webp`,
+    srcset: `photos/srednie/${nazwa}.webp 1280w, photos/duze/${nazwa}.webp 2000w`,
+  };
 }

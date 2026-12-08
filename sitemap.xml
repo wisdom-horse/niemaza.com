@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- lista podstron dla Google; po dodaniu nowego albumu dopisz jego adres -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://niemaza.com/</loc></url>
+  <url><loc>https://niemaza.com/album.html?a=slub-ania-i-kamil</loc></url>
+  <url><loc>https://niemaza.com/album.html?a=chrzest-witosza</loc></url>
+  <url><loc>https://niemaza.com/album.html?a=slub-artura</loc></url>
+  <url><loc>https://niemaza.com/album.html?a=pierwsza-sesja-narzeczenska-ania-i-kamil</loc></url>
+  <url><loc>https://niemaza.com/album.html?a=druga-sesja-narzeczenska-ania-i-kamil</loc></url>
+  <url><loc>https://niemaza.com/album.html?a=poprawiny-ania-i-kamil</loc></url>
+</urlset>

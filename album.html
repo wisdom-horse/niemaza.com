@@ -3,35 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>niemaza+co.</title>
-  <link rel="preload" href="fonts/ArbutusSlab-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <title>niemaza+co. – fotografia</title>
+  <meta name="description" content="Galeria zdjęć niemaza+co. – fotografia ślubna, sesje narzeczeńskie i uroczystości rodzinne.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/ArbutusSlab-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Lato-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="strona-albumu">
 
-  <header class="album-naglowek">
+  <header class="naglowek">
     <a href="/" class="logo logo--male">niemaza+co.</a>
     <a href="/" class="powrot">← wszystkie albumy</a>
   </header>
 
   <main class="album">
     <section class="przegladarka" aria-label="Zdjęcia">
-      <div class="ramka">
-        <img id="zdjecie" class="znika" alt="">
-        <button class="strzalka strzalka--lewo" id="poprzednie" aria-label="Poprzednie zdjęcie">&#8592;</button>
-        <button class="strzalka strzalka--prawo" id="nastepne" aria-label="Następne zdjęcie">&#8594;</button>
+      <div class="ramka" id="ramka">
+        <img class="ramka__zdjecie" alt="">
+        <img class="ramka__zdjecie" alt="">
+        <button class="strzalka strzalka--lewo" id="poprzednie" aria-label="Poprzednie zdjęcie">←</button>
+        <button class="strzalka strzalka--prawo" id="nastepne" aria-label="Następne zdjęcie">→</button>
       </div>
       <p class="licznik" id="licznik" aria-live="polite"></p>
     </section>
 
     <aside class="opis">
       <div>
-        <h1 id="tytul"></h1>
+        <h1 class="opis__tytul" id="tytul"></h1>
         <div id="opis"></div>
       </div>
-
       <footer class="stopka stopka--kolumna">
-        <a href="mailto:lobaczewskidawid@gmail.com">lobaczewskidawid@gmail.com</a>
+        <a href="mailto:dawid@niemaza.com">dawid@niemaza.com</a>
         <a href="tel:+48888777405">888 777 405</a>
         <span>© 2026 niemaza+co.</span>
       </footer>
