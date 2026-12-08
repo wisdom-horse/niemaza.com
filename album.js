@@ -25,14 +25,30 @@ function start() {
 
   let biezace = 0; // chroni przed pomieszaniem, gdy ktoś szybko klika
 
-  function pokaz(nowy) {
+  function pokaz(nowy, pierwszy) {
     nr = zawin(nowy);
     const moje = ++biezace;
+    licznik.textContent = `${nr} / ${album.count}`;
+    history.replaceState(null, "", `?a=${album.slug}&z=${nr}`);
+
+    if (pierwszy) {
+      ustaw(moje);
+    } else {
+      // stare zdjęcie delikatnie znika, potem pojawia się nowe
+      img.classList.add("znika");
+      setTimeout(() => ustaw(moje), 220);
+    }
+  }
+
+  function ustaw(moje) {
+    if (moje !== biezace) return;
     const pelne = photoUrl(album, nr);
     const miniatura = `photos/stos/${album.slug}-${nr}.jpg`;
     img.alt = `${album.title} – zdjęcie ${nr} z ${album.count}`;
-    licznik.textContent = `${nr} / ${album.count}`;
-    history.replaceState(null, "", `?a=${album.slug}&z=${nr}`);
+
+    const odslon = () => {
+      if (moje === biezace) img.classList.remove("znika");
+    };
 
     const duze = new Image();
     duze.src = pelne;
@@ -40,19 +56,24 @@ function start() {
       // zdjęcie już jest w pamięci – pokaż od razu
       img.onerror = null;
       img.src = pelne;
+      odslon();
       wczytajSasiednie();
       return;
     }
+
     // najpierw błyskawicznie mała miniatura, potem podmiana na pełną jakość
     img.onerror = () => {
       img.onerror = null; // brak miniatury (np. nowe zdjęcie) – czekamy na pełne
       img.removeAttribute("src");
     };
     img.src = miniatura;
+    img.addEventListener("load", odslon, { once: true });
+
     duze.onload = () => {
       if (moje !== biezace) return;
       img.onerror = null;
       img.src = pelne;
+      odslon();
       wczytajSasiednie();
     };
     duze.onerror = () => {
@@ -89,5 +110,5 @@ function start() {
     startX = null;
   });
 
-  pokaz(nr);
+  pokaz(nr, true);
 }

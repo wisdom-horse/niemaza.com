@@ -3,6 +3,7 @@
 // Jeśli miniatury brakuje (np. nowe zdjęcie), wczyta się pełne zdjęcie z photos/.
 const scena = document.getElementById("scena");
 const miejsca = ["a", "b", "c", "d", "e", "f"];
+const start = performance.now();
 
 ALBUMS.forEach((album, i) => {
   // Na wierzchu okładka, pod spodem dwa kolejne zdjęcia z albumu.
@@ -44,19 +45,27 @@ ALBUMS.forEach((album, i) => {
   stos.addEventListener("touchstart", pobierz, { passive: true });
   stos.addEventListener("focus", pobierz);
 
-  // Stos pojawia się dopiero, gdy wszystkie jego zdjęcia są gotowe – bez migania.
-  const obrazki = [...stos.querySelectorAll("img")];
-  Promise.all(
-    obrazki.map((img) =>
-      img.complete ? Promise.resolve() : new Promise((ok) => {
-        img.addEventListener("load", ok, { once: true });
-        img.addEventListener("error", ok, { once: true });
-      })
-    )
-  ).then(() => {
-    // mała różnica w czasie między stosami, żeby nie wskakiwały wszystkie naraz
-    setTimeout(() => stos.classList.add("gotowy"), i * 70);
-  });
+});
+
+// PRELOADER: najpierw samo logo na środku, a gdy wszystkie zdjęcia są wczytane –
+// spokojnie pojawiają się stosy, tekst i stopka. Wszystkie razem, bez przeskoków.
+const wszystkie = [...scena.querySelectorAll(".stos img")].map((img) =>
+  img.complete ? Promise.resolve() : new Promise((ok) => {
+    img.addEventListener("load", ok, { once: true });
+    img.addEventListener("error", ok, { once: true });
+  })
+);
+const zapas = new Promise((ok) => setTimeout(ok, 6000)); // na wypadek bardzo wolnego łącza
+
+Promise.race([Promise.all(wszystkie), zapas]).then(() => {
+  const minimum = 1000; // logo ma chwilę pobyć samo
+  const czekaj = Math.max(0, minimum - (performance.now() - start));
+  setTimeout(() => {
+    document.body.classList.remove("laduje");
+    scena.querySelectorAll(".stos").forEach((stos, i) => {
+      setTimeout(() => stos.classList.add("gotowy"), i * 90);
+    });
+  }, czekaj);
 });
 
 function karta(album, n, klasa, alt) {
