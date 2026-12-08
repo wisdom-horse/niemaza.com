@@ -20,7 +20,7 @@
   font-display: swap;
 }
 
-/* Lato: używamy grubości 400 (zwykła); pozostałe są gotowe, gdyby były potrzebne */
+/* Lato: strona używa grubości 300 (Light); pozostałe są gotowe, gdyby były potrzebne */
 @font-face { font-family: "Lato"; font-weight: 200; font-style: normal; font-display: swap; src: url("fonts/Lato-Thin.woff2") format("woff2"); }
 @font-face { font-family: "Lato"; font-weight: 300; font-style: normal; font-display: swap; src: url("fonts/Lato-Light.woff2") format("woff2"); }
 @font-face { font-family: "Lato"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/Lato-Regular.woff2") format("woff2"); }

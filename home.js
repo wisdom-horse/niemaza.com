@@ -6,13 +6,14 @@ const MIEJSCA = ["a", "b", "c", "d", "e", "f"]; // pola siatki wokół logo (sty
 ALBUMS.forEach((album, i) => scena.append(stworzStos(album, i)));
 
 // Animacja wejścia (tylko przy pierwszym otwarciu – patrz skrypt w index.html):
-// najpierw samo logo, a gdy wszystkie zdjęcia są wczytane, spokojnie pojawia się reszta.
+// najpierw samo logo, a gdy okładki są wczytane, spokojnie pojawia się reszta.
+// Czekamy tylko na okładki – zdjęcia pod spodem prawie nie widać, dochodzą w tle.
 if (document.documentElement.classList.contains("intro")) {
   const start = performance.now();
   const MIN_CZAS_LOGO = 1000; // logo jest samo co najmniej przez sekundę
   const MAKS_CZEKANIE = 6000; // przy bardzo wolnym łączu nie czekamy w nieskończoność
 
-  Promise.race([wczytane(scena.querySelectorAll("img")), czekaj(MAKS_CZEKANIE)])
+  Promise.race([wczytane(scena.querySelectorAll(".karta--1 img")), czekaj(MAKS_CZEKANIE)])
     .then(() => czekaj(MIN_CZAS_LOGO - (performance.now() - start)))
     .then(() => document.documentElement.classList.add("intro-koniec"));
 }
@@ -33,7 +34,7 @@ function stworzStos(album, i) {
     <div class="stos__karty">
       ${podSpodem[1] ? karta(album, podSpodem[1], "karta--3") : ""}
       ${podSpodem[0] ? karta(album, podSpodem[0], "karta--2") : ""}
-      ${karta(album, album.cover, "karta--1", album.title)}
+      ${karta(album, album.cover, "karta--1", album.title, true)}
     </div>
     <span class="stos__tytul">${album.title}</span>
     <span class="stos__liczba">${album.count} ${odmianaZdjec(album.count)}</span>
@@ -51,11 +52,16 @@ function stworzStos(album, i) {
   return stos;
 }
 
-function karta(album, nr, klasa, alt = "") {
+// Okładka dostaje wersję dopasowaną do ekranu (stos ma najwyżej 280 px szerokości),
+// zdjęcia pod spodem – najmniejszą i z niższym priorytetem, bo prawie ich nie widać.
+function karta(album, nr, klasa, alt = "", okladka = false) {
   const z = zdjecie(album, nr);
+  const zrodla = okladka
+    ? `src="${z.male}" srcset="${z.mini} 400w, ${z.male} 560w" sizes="280px" fetchpriority="high"`
+    : `src="${z.mini}" fetchpriority="low"`;
   // gdy miniatury nie ma (np. podgląd na komputerze), bierzemy oryginalny JPG
-  return `<span class="karta ${klasa}"><img src="${z.male}" alt="${alt}" width="640" height="427"
-    decoding="async" onerror="this.onerror = null; this.src = '${z.oryginal}'"></span>`;
+  return `<span class="karta ${klasa}"><img ${zrodla} alt="${alt}" width="560" height="373"
+    decoding="async" onerror="this.onerror = null; this.removeAttribute('srcset'); this.src = '${z.oryginal}'"></span>`;
 }
 
 // czekamy aż zdjęcia będą pobrane i zdekodowane – wtedy pojawiają się bez szarpnięcia

@@ -7,8 +7,8 @@
   <meta name="description" content="Galeria zdjęć niemaza+co. – fotografia ślubna, sesje narzeczeńskie i uroczystości rodzinne.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/ArbutusSlab-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/Lato-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="fonts/Lato-Light.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css"> <!-- przy wdrożeniu wklejany do strony (narzedzia/strona.py) -->
 </head>
 <body class="strona-albumu">
 
@@ -45,7 +45,7 @@
   <script type="speculationrules">
     { "prerender": [{ "where": { "href_matches": "/" }, "eagerness": "moderate" }] }
   </script>
-  <script src="albums.js"></script>
-  <script src="album.js"></script>
+  <script src="albums.js?v=__WERSJA__" defer></script>
+  <script src="album.js?v=__WERSJA__" defer></script>
 </body>
 </html>
