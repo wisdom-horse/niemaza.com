@@ -1,63 +1,43 @@
+/* =========================================================================
+   niemaza+co. – arkusz stylów
+
+   1. Czcionki
+   2. Kolory i podstawy
+   3. Strona główna – logo w środku, stosy wokół
+   4. Stos zdjęć
+   5. Animacja wejścia (tylko pierwsze otwarcie strony)
+   6. Galeria
+   7. Stopka
+   8. Telefony i tablety
+   ========================================================================= */
+
+
 /* ---------- 1. Czcionki ---------- */
+
 @font-face {
   font-family: "ArbutusSlab";
-  src: url("fonts/ArbutusSlab-Regular.ttf");
+  src: url("fonts/ArbutusSlab-Regular.woff2") format("woff2");
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Lato";
-  src: url("fonts/Lato-Thin.ttf");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
+/* Lato: używamy grubości 400 (zwykła); pozostałe są gotowe, gdyby były potrzebne */
+@font-face { font-family: "Lato"; font-weight: 200; font-style: normal; font-display: swap; src: url("fonts/Lato-Thin.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-weight: 300; font-style: normal; font-display: swap; src: url("fonts/Lato-Light.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/Lato-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-weight: 200; font-style: italic; font-display: swap; src: url("fonts/Lato-ThinItalic.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-weight: 300; font-style: italic; font-display: swap; src: url("fonts/Lato-LightItalic.woff2") format("woff2"); }
+@font-face { font-family: "Lato"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/Lato-Italic.woff2") format("woff2"); }
 
-@font-face {
-  font-family: "Lato";
-  src: url("fonts/Lato-Light.ttf");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
 
-@font-face {
-  font-family: "Lato";
-  src: url("fonts/Lato-Regular.ttf");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+/* ---------- 2. Kolory i podstawy ---------- */
 
-@font-face {
-  font-family: "Lato";
-  src: url("fonts/Lato-ThinItalic.ttf");
-  font-weight: 200;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Lato";
-  src: url("fonts/Lato-LightItalic.ttf");
-  font-weight: 300;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Lato";
-  src: url("fonts/Lato-Italic.ttf");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-/* ---------- 2. Podstawy ---------- */
 :root {
   --tlo: #1b1b1b;
+  --tlo-galerii: #121212;
   --tekst: #fffef2;
   --przygaszony: rgba(255, 254, 242, 0.6);
+  --stopka: rgba(255, 254, 242, 0.5);
+  --plynnie: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 * {
@@ -75,59 +55,56 @@ body {
 
 a {
   color: inherit;
+  text-decoration: none;
 }
 
 .logo {
+  margin: 0;
   font-family: "ArbutusSlab", serif;
   font-weight: normal;
-  color: var(--tekst);
-  text-decoration: none;
-  margin: 0;
   line-height: 1;
 }
 
-/* ---------- 3. Strona główna: logo i "o mnie" w środku, stosy wokół ---------- */
+.logo--duze {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.logo--male {
+  font-size: 1.75rem;
+}
+
+
+/* ---------- 3. Strona główna – logo w środku, stosy wokół ---------- */
+
+/* Na komputerze cała strona główna mieści się na jednym ekranie */
+.strona-glowna {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .scena {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-areas:
     "a srodek b"
     "c srodek d"
     "e srodek f";
-  gap: 2.5rem 3rem;
+  gap: 1.25rem 3rem;
   align-items: center;
   justify-items: center;
+  width: 100%;
   max-width: 1300px;
-  min-height: 100vh;
   margin: 0 auto;
-  padding: 3rem 2rem;
+  padding: 1.5rem 2rem 0.5rem;
 }
 
 .srodek {
   grid-area: srodek;
-  text-align: center;
   max-width: 30rem;
-}
-
-.logo--duze {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
-  animation: pojaw 1.2s ease both;
-}
-
-/* PRELOADER: na początku widać tylko logo, reszta dochodzi po wczytaniu zdjęć */
-.omnie,
-.strona-glowna .stopka {
-  transition: opacity 1.4s ease;
-}
-
-.laduje .omnie,
-.laduje .stopka {
-  opacity: 0;
-}
-
-@keyframes pojaw {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  text-align: center;
 }
 
 .omnie {
@@ -135,57 +112,47 @@ a {
   margin: 1rem auto 0;
 }
 
-.omnie p {
-  margin: 0;
-}
-
 /* Rozrzucenie stosów: górne i dolne przysunięte do środka, boczne lekko na zewnątrz */
 .stos:nth-of-type(1) { --dx: 60%;  --dy: 3rem; }
 .stos:nth-of-type(2) { --dx: -60%; --dy: 3.5rem; }
-.stos:nth-of-type(3) { --dx: -20%;  --dy: 0; }
+.stos:nth-of-type(3) { --dx: -20%; --dy: 0; }
 .stos:nth-of-type(4) { --dx: 20%;  --dy: 0.5rem; }
 .stos:nth-of-type(5) { --dx: 60%;  --dy: -3rem; }
 .stos:nth-of-type(6) { --dx: -60%; --dy: -2.5rem; }
 
+
 /* ---------- 4. Stos zdjęć ---------- */
+
 .stos {
   position: relative;
   left: var(--dx, 0);
   top: var(--dy, 0);
   display: block;
-  width: min(100%, 280px);
-  text-decoration: none;
+  /* im niższy ekran, tym mniejsze stosy – żeby wszystko zmieściło się bez przewijania */
+  width: min(100%, 280px, max(130px, calc((100vh - 400px) / 2)));
+  width: min(100%, 280px, max(130px, calc((100dvh - 400px) / 2)));
   text-align: center;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 1.4s ease, transform 1.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* stosy pojawiają się spokojnie, gdy wszystkie zdjęcia są wczytane (home.js) */
-.stos.gotowy {
-  opacity: 1;
-  transform: none;
 }
 
 .stos__karty {
   position: relative;
   aspect-ratio: 3 / 2;
-  margin-bottom: 1.25rem;
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  margin-bottom: 0.75rem;
+  transition: transform 0.6s var(--plynnie);
 }
 
 .karta {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s;
+  transition: transform 0.6s var(--plynnie), filter 0.6s;
 }
 
-/* Dwa zdjęcia pod spodem – ledwo wystają */
+/* dwa zdjęcia pod spodem – ledwo wystają */
 .karta--2 {
   transform: translate(5px, 5px) rotate(2deg);
   filter: brightness(0.75);
@@ -196,7 +163,7 @@ a {
   filter: brightness(0.6);
 }
 
-/* Po najechaniu: zdjęcia się odsłaniają, całość lekko rośnie */
+/* po najechaniu: zdjęcia spod spodu lekko się odsłaniają, całość delikatnie rośnie */
 .stos:hover .stos__karty,
 .stos:focus-visible .stos__karty {
   transform: scale(1.07);
@@ -222,37 +189,74 @@ a {
   text-decoration: underline;
 }
 
-/* podpisy rysowane nad cieniem zdjęć – inaczej cień przyciemnia pierwszą linijkę */
+/* podpisy leżą nad cieniem zdjęć – inaczej cień przyciemnia pierwszą linijkę */
 .stos__tytul,
 .stos__liczba {
   position: relative;
-}
-
-.stos__tytul {
   display: block;
-  font-weight: 400;
 }
 
 .stos__liczba {
-  display: block;
   font-size: 0.85rem;
   color: var(--przygaszony);
 }
 
-/* ---------- 5. Widok albumu ---------- */
-.album-naglowek {
+
+/* ---------- 5. Animacja wejścia (tylko pierwsze otwarcie strony) ----------
+   Klasy "intro" i "intro-koniec" ustawiają index.html i home.js.
+   Najpierw samo logo, a gdy zdjęcia są wczytane – spokojnie dochodzi reszta. */
+
+.intro .logo--duze {
+  animation: pojaw 1.2s ease both;
+}
+
+.intro .omnie,
+.intro .stopka,
+.intro .stos {
+  opacity: 0;
+}
+
+.intro .stos {
+  transform: translateY(4px);
+}
+
+.intro.intro-koniec .omnie,
+.intro.intro-koniec .stopka,
+.intro.intro-koniec .stos {
+  opacity: 1;
+  transform: none;
+  transition: opacity 1.4s ease, transform 1.8s var(--plynnie);
+}
+
+.intro.intro-koniec .stos {
+  transition-delay: calc(var(--i) * 90ms);
+}
+
+@keyframes pojaw {
+  from { opacity: 0; }
+}
+
+
+/* ---------- 6. Galeria ---------- */
+
+/* Na komputerze galeria mieści się w jednym oknie, bez przewijania */
+.strona-albumu {
+  --tlo: var(--tlo-galerii);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.naglowek {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   padding: 1.25rem 2rem;
 }
 
-.logo--male {
-  font-size: 1.75rem;
-}
-
 .powrot {
-  text-decoration: none;
   color: var(--przygaszony);
   transition: color 0.2s;
 }
@@ -262,122 +266,110 @@ a {
 }
 
 .album {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: 2.5rem;
-  padding: 0 2rem 2rem;
-  align-items: start;
+  padding: 0 2rem 1.25rem;
 }
 
 .przegladarka {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 0.75rem;
   min-width: 0;
+  min-height: 0;
 }
 
-/* stała ramka na zdjęcie: strzałki są zawsze w tym samym miejscu, niezależnie od kształtu zdjęcia */
+/* Ramka ma stały rozmiar – strzałki są zawsze w tym samym miejscu,
+   niezależnie od tego, czy zdjęcie jest pionowe, czy poziome. */
 .ramka {
   position: relative;
-  width: 100%;
-  height: 70vh;
-  height: 70dvh;
+  flex: 1;
+  min-height: 0;
 }
 
-.ramka img {
+/* dwie warstwy zdjęć, które przenikają się przy zmianie (album.js) */
+.ramka__zdjecie {
   position: absolute;
   inset: 0;
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: opacity 0.35s ease;
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
-.ramka img.znika {
-  opacity: 0;
-  transition-duration: 0.2s;
+.ramka__zdjecie.widoczne {
+  opacity: 1;
 }
 
 .strzalka {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
+  z-index: 1;
   width: 3rem;
   height: 3rem;
-  border-radius: 50%;
   border: 1px solid rgba(255, 254, 242, 0.35);
-  background: rgba(27, 27, 27, 0.45);
+  border-radius: 50%;
+  background: rgba(18, 18, 18, 0.45);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   color: var(--tekst);
+  font: inherit;
   font-size: 1.25rem;
   cursor: pointer;
   opacity: 0.75;
+  transform: translateY(-50%);
   transition: opacity 0.2s, background 0.2s, border-color 0.2s;
 }
 
-.strzalka--lewo {
-  left: 1rem;
-}
-
-.strzalka--prawo {
-  right: 1rem;
-}
+.strzalka--lewo  { left: 1rem; }
+.strzalka--prawo { right: 1rem; }
 
 .ramka:hover .strzalka,
 .strzalka:focus-visible {
   opacity: 1;
 }
 
-/* widok galerii ma trochę ciemniejsze tło */
-.strona-albumu {
-  --tlo: #121212;
-}
-
 .strzalka:hover,
 .strzalka:focus-visible {
-  background: rgba(27, 27, 27, 0.7);
+  background: rgba(18, 18, 18, 0.7);
   border-color: var(--tekst);
 }
 
 .licznik {
-  text-align: center;
   margin: 0;
-  color: var(--przygaszony);
+  text-align: center;
   font-size: 0.9rem;
+  color: var(--przygaszony);
 }
 
 .opis {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 2rem;
+  min-height: 0;
+  overflow-y: auto;
 }
 
-/* cała galeria spokojnie się pojawia */
-.album-naglowek,
-.album {
-  animation: pojaw 0.9s ease both;
-}
-
-.opis {
-  animation: pojaw 0.9s ease 0.15s both;
-}
-
-.opis h1 {
+.opis__tytul {
+  margin: 0 0 1rem;
   font-family: "ArbutusSlab", serif;
   font-weight: normal;
   font-size: 1.6rem;
   line-height: 1.25;
-  margin: 0 0 1rem;
 }
 
 .opis p {
   margin: 0 0 1rem;
 }
 
-/* ---------- 6. Stopka ---------- */
+
+/* ---------- 7. Stopka ---------- */
+
 .stopka {
   display: flex;
   flex-wrap: wrap;
@@ -385,92 +377,31 @@ a {
   gap: 0.25rem 0.75rem;
   padding: 0.75rem 2rem 1.25rem;
   font-size: 0.8rem;
-  color: rgba(255, 254, 242, 0.35);
+  color: var(--stopka);
   white-space: nowrap;
 }
 
 .stopka a {
-  color: inherit;
-  text-decoration: none;
   transition: color 0.3s;
 }
 
 .stopka a:hover,
 .stopka a:focus-visible {
-  color: var(--przygaszony);
+  color: var(--tekst);
 }
 
-/* stopka w galerii: w kolumnie z opisem, jedna pod drugą */
+/* w galerii stopka stoi w kolumnie z opisem, pozycje jedna pod drugą */
 .stopka--kolumna {
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.1rem;
+  gap: 0;
   padding: 0;
+  line-height: 2; /* wygodniejsze stukanie palcem w telefon i e-mail */
 }
 
-/* ---------- 7. Strona główna mieści się na jednym ekranie (komputer) ---------- */
-@media (min-width: 901px) {
-  .strona-glowna {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
 
-  .strona-glowna .scena {
-    flex: 1;
-    min-height: 0;
-    gap: 1.25rem 3rem;
-    padding: 1.5rem 2rem 0.5rem;
-  }
+/* ---------- 8. Telefony i tablety ---------- */
 
-  /* wielkość stosów zależy od wysokości okna – im niższy ekran, tym mniejsze stosy */
-  .strona-glowna .stos {
-    width: min(100%, 280px, max(130px, calc((100vh - 400px) / 2)));
-    width: min(100%, 280px, max(130px, calc((100dvh - 400px) / 2)));
-  }
-
-  .strona-glowna .stos__karty {
-    margin-bottom: 0.75rem;
-  }
-
-}
-
-/* galeria mieści się w jednym oknie, bez przewijania (komputer) */
-@media (min-width: 901px) {
-  .strona-albumu {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .strona-albumu .album {
-    flex: 1;
-    min-height: 0;
-    align-items: stretch;
-    padding-bottom: 1.25rem;
-  }
-
-  .strona-albumu .przegladarka {
-    min-height: 0;
-  }
-
-  .strona-albumu .ramka {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-  }
-
-  .strona-albumu .opis {
-    justify-content: space-between;
-    min-height: 0;
-    overflow-y: auto;
-  }
-}
-
-/* ---------- 8. Mniejsze ekrany ---------- */
 @media (max-width: 900px) {
   .scena {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -480,13 +411,20 @@ a {
       "c d"
       "e f";
     gap: 3.5rem 2rem;
-    min-height: 0;
     padding: 4rem 1.5rem 2rem;
   }
 
   .stos {
     left: 0;
     top: 0;
+    width: min(100%, 280px);
+  }
+
+  /* na mniejszych ekranach galeria normalnie się przewija */
+  .strona-albumu {
+    display: block;
+    height: auto;
+    overflow: visible;
   }
 
   .album {
@@ -496,12 +434,13 @@ a {
   }
 
   .ramka {
+    flex: none;
     height: min(65vh, 110vw);
     height: min(65dvh, 110vw);
   }
 
   .opis {
-    position: static;
+    overflow: visible;
   }
 }
 
@@ -511,34 +450,27 @@ a {
     grid-template-areas: "srodek" "a" "b" "c" "d" "e" "f";
   }
 
+  .naglowek {
+    padding: 1.25rem 1rem;
+  }
+
   .strzalka {
     width: 2.5rem;
     height: 2.5rem;
     opacity: 1;
   }
 
-  .strzalka--lewo {
-    left: 0.5rem;
-  }
-
-  .strzalka--prawo {
-    right: 0.5rem;
-  }
-
-  .album-naglowek {
-    padding: 1.25rem 1rem;
-  }
+  .strzalka--lewo  { left: 0.5rem; }
+  .strzalka--prawo { right: 0.5rem; }
 }
 
-/* Osoby, które wyłączyły animacje w systemie, dostają spokojną wersję */
+/* osoby, które wyłączyły animacje w systemie, dostają wersję bez ruchu */
 @media (prefers-reduced-motion: reduce) {
-  .stos {
-    transform: none;
-    transition: opacity 0.3s;
-  }
-
-  .stos__karty,
-  .karta {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

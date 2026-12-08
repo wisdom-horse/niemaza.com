@@ -1,94 +1,30 @@
-// Widok galerii: album.html?a=<slug>&z=<numer zdjęcia>
+// GALERIA: album.html?a=<slug>&z=<numer zdjęcia>
+//
+// Ramka ma dwie warstwy <img>. Nowe zdjęcie wczytuje się w warstwie ukrytej,
+// a gdy jest gotowe – płynnie przenika się z poprzednim. Ekran nigdy nie robi się pusty.
+
 const parametry = new URLSearchParams(location.search);
 const album = ALBUMS.find((a) => a.slug === parametry.get("a"));
 
-if (!album) {
-  location.replace("/");
+if (album) {
+  otworzGalerie(album, Number(parametry.get("z")) || 1);
 } else {
-  start();
+  location.replace("/");
 }
 
-function start() {
-  const img = document.getElementById("zdjecie");
+function otworzGalerie(album, startowe) {
+  const ramka = document.getElementById("ramka");
+  const warstwy = [...ramka.querySelectorAll(".ramka__zdjecie")];
   const licznik = document.getElementById("licznik");
-  let nr = Number(parametry.get("z")) || 1;
-  if (nr < 1 || nr > album.count) nr = 1;
+  const ROZMIAR = "(min-width: 901px) calc(100vw - 25rem), 100vw"; // szerokość ramki dla srcset
 
-  document.title = `${album.title} – niemaza+co.`;
-  document.getElementById("tytul").textContent = album.title;
-  const opis = document.getElementById("opis");
-  album.description.split("\n\n").forEach((akapit) => {
-    const p = document.createElement("p");
-    p.textContent = akapit;
-    opis.appendChild(p);
-  });
+  let nr = zawin(startowe);
+  let widoczna = 0; // która warstwa jest teraz na wierzchu
+  let ostatnie = 0; // numer ostatniego polecenia – spóźnione wczytania są pomijane
 
-  let biezace = 0; // chroni przed pomieszaniem, gdy ktoś szybko klika
-
-  function pokaz(nowy, pierwszy) {
-    nr = zawin(nowy);
-    const moje = ++biezace;
-    licznik.textContent = `${nr} / ${album.count}`;
-    history.replaceState(null, "", `?a=${album.slug}&z=${nr}`);
-
-    if (pierwszy) {
-      ustaw(moje);
-    } else {
-      // stare zdjęcie delikatnie znika, potem pojawia się nowe
-      img.classList.add("znika");
-      setTimeout(() => ustaw(moje), 220);
-    }
-  }
-
-  function ustaw(moje) {
-    if (moje !== biezace) return;
-    const pelne = photoUrl(album, nr);
-    const miniatura = `photos/stos/${album.slug}-${nr}.jpg`;
-    img.alt = `${album.title} – zdjęcie ${nr} z ${album.count}`;
-
-    const odslon = () => {
-      if (moje === biezace) img.classList.remove("znika");
-    };
-
-    const duze = new Image();
-    duze.src = pelne;
-    if (duze.complete && duze.naturalWidth) {
-      // zdjęcie już jest w pamięci – pokaż od razu
-      img.onerror = null;
-      img.src = pelne;
-      odslon();
-      wczytajSasiednie();
-      return;
-    }
-
-    // najpierw błyskawicznie mała miniatura, potem podmiana na pełną jakość
-    img.onerror = () => {
-      img.onerror = null; // brak miniatury (np. nowe zdjęcie) – czekamy na pełne
-      img.removeAttribute("src");
-    };
-    img.src = miniatura;
-    img.addEventListener("load", odslon, { once: true });
-
-    duze.onload = () => {
-      if (moje !== biezace) return;
-      img.onerror = null;
-      img.src = pelne;
-      odslon();
-      wczytajSasiednie();
-    };
-    duze.onerror = () => {
-      if (moje === biezace) img.src = pelne;
-    };
-  }
-
-  // sąsiednie zdjęcia pobieramy dopiero, gdy bieżące jest gotowe – nie konkurują o łącze
-  function wczytajSasiednie() {
-    [nr + 1, nr - 1].forEach((n) => (new Image().src = photoUrl(album, zawin(n))));
-  }
-
-  function zawin(n) {
-    return ((n - 1 + album.count) % album.count) + 1; // po ostatnim pierwsze i odwrotnie
-  }
+  wypelnijOpis();
+  pokazPodglad();
+  pokaz(nr);
 
   document.getElementById("poprzednie").addEventListener("click", () => pokaz(nr - 1));
   document.getElementById("nastepne").addEventListener("click", () => pokaz(nr + 1));
@@ -100,15 +36,84 @@ function start() {
   });
 
   // przesuwanie palcem na telefonie
-  let startX = null;
-  const ramka = img.parentElement;
-  ramka.addEventListener("touchstart", (e) => (startX = e.touches[0].clientX), { passive: true });
+  let dotykX = null;
+  ramka.addEventListener("touchstart", (e) => (dotykX = e.touches[0].clientX), { passive: true });
   ramka.addEventListener("touchend", (e) => {
-    if (startX === null) return;
-    const dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 40) pokaz(dx < 0 ? nr + 1 : nr - 1);
-    startX = null;
+    const przesuniecie = e.changedTouches[0].clientX - dotykX;
+    if (Math.abs(przesuniecie) > 40) pokaz(przesuniecie < 0 ? nr + 1 : nr - 1);
   });
 
-  pokaz(nr, true);
+  function wypelnijOpis() {
+    const akapity = album.description.split("\n\n");
+    document.title = `${album.title} – niemaza+co.`;
+    document.querySelector('meta[name="description"]').content = akapity[0];
+    document.getElementById("tytul").textContent = album.title;
+    const opis = document.getElementById("opis");
+    for (const tekst of akapity) {
+      const p = document.createElement("p");
+      p.textContent = tekst;
+      opis.append(p);
+    }
+  }
+
+  // Przy wejściu od razu pokazujemy małą wersję pierwszego zdjęcia (zwykle jest już
+  // w pamięci ze strony głównej), a pełna jakość płynnie dochodzi po chwili.
+  function pokazPodglad() {
+    const podglad = warstwy[0];
+    podglad.addEventListener("load", () => {
+      const nicJeszczeNieWidac = !warstwy.some((w) => w.classList.contains("widoczne"));
+      if (nicJeszczeNieWidac) podglad.classList.add("widoczne");
+    }, { once: true });
+    podglad.src = zdjecie(album, nr).male;
+  }
+
+  function pokaz(nowy) {
+    nr = zawin(nowy);
+    const polecenie = ++ostatnie;
+    licznik.textContent = `${nr} / ${album.count}`;
+    history.replaceState(null, "", `?a=${album.slug}&z=${nr}`);
+
+    const ukryta = warstwy[1 - widoczna];
+    wczytaj(ukryta, nr).then(() => {
+      if (polecenie !== ostatnie) return; // w międzyczasie kliknięto dalej
+      ukryta.alt = `${album.title} – zdjęcie ${nr} z ${album.count}`;
+      ukryta.classList.add("widoczne");
+      warstwy[widoczna].classList.remove("widoczne");
+      widoczna = 1 - widoczna;
+      wczytajSasiednie();
+    });
+  }
+
+  function wczytaj(img, numer) {
+    if (img.dataset.nr === String(numer) && img.complete && img.naturalWidth) {
+      return Promise.resolve(); // ta warstwa ma już to zdjęcie
+    }
+    img.dataset.nr = numer;
+    const z = zdjecie(album, numer);
+    return new Promise((gotowe) => {
+      img.onload = gotowe;
+      img.onerror = () => {
+        // brak wersji WebP (np. podgląd na komputerze) – bierzemy oryginalny JPG
+        img.onerror = gotowe;
+        img.removeAttribute("srcset");
+        img.src = z.oryginal;
+      };
+      img.sizes = ROZMIAR;
+      img.srcset = z.srcset;
+      img.src = z.oryginal;
+    });
+  }
+
+  // sąsiednie zdjęcia pobieramy dopiero, gdy bieżące jest gotowe – nie konkurują o łącze
+  function wczytajSasiednie() {
+    for (const sasiad of [nr + 1, nr - 1]) {
+      const img = new Image();
+      img.sizes = ROZMIAR;
+      img.srcset = zdjecie(album, zawin(sasiad)).srcset;
+    }
+  }
+
+  function zawin(numer) {
+    return ((numer - 1 + album.count) % album.count) + 1; // po ostatnim pierwsze i odwrotnie
+  }
 }
