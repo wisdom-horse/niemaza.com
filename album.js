@@ -1,8 +1,18 @@
 // GALERIA: album.html?a=<slug>&z=<numer zdjęcia>
 //
 // Ramka ma dwie warstwy <img>. Nowe zdjęcie wczytuje się i dekoduje w warstwie ukrytej,
-// a gdy jest gotowe – pojawia się NAD poprzednim, które znika dopiero pod nim.
-// Dzięki temu nie ma przyciemnienia w połowie przejścia, a ekran nigdy nie jest pusty.
+// a gdy jest gotowe – pojawia się NAD poprzednim (przenikanie z lekkim ruchem, niżej).
+// Ekran nigdy nie jest pusty.
+
+// Przejście: nowe zdjęcie wsuwa się o kilka pikseli w stronę kliknięcia i nabiera krycia,
+// stare w tym czasie gaśnie i odsuwa się – szybciej, żeby krawędzie szerszych zdjęć
+// nie zostawały na dłużej. Krzywa: rusza od razu, zwalnia na końcu.
+const PRZEJSCIE = {
+  czas: matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1000, // ms
+  krzywa: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  ruch: 24, // px
+  znikanieStarego: 0.6, // część czasu, w której gaśnie stare zdjęcie
+};
 
 const parametry = new URLSearchParams(location.search);
 const album = ALBUMS.find((a) => a.slug === parametry.get("a"));
@@ -26,12 +36,14 @@ function otworzGalerie(album, startowe) {
   pokaz(nr);
   podgladGdyWolno();
 
-  document.getElementById("poprzednie").addEventListener("click", () => pokaz(nr - 1));
-  document.getElementById("nastepne").addEventListener("click", () => pokaz(nr + 1));
+  const wstecz = () => pokaz(nr - 1, -1);
+  const dalej = () => pokaz(nr + 1, 1);
+  document.getElementById("poprzednie").addEventListener("click", wstecz);
+  document.getElementById("nastepne").addEventListener("click", dalej);
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") pokaz(nr - 1);
-    if (e.key === "ArrowRight") pokaz(nr + 1);
+    if (e.key === "ArrowLeft") wstecz();
+    if (e.key === "ArrowRight") dalej();
     if (e.key === "Escape") location.href = "/";
   });
 
@@ -40,7 +52,7 @@ function otworzGalerie(album, startowe) {
   ramka.addEventListener("touchstart", (e) => (dotykX = e.touches[0].clientX), { passive: true });
   ramka.addEventListener("touchend", (e) => {
     const przesuniecie = e.changedTouches[0].clientX - dotykX;
-    if (Math.abs(przesuniecie) > 40) pokaz(przesuniecie < 0 ? nr + 1 : nr - 1);
+    if (Math.abs(przesuniecie) > 40) (przesuniecie < 0 ? dalej : wstecz)();
   });
 
   function wypelnijOpis() {
@@ -63,13 +75,14 @@ function otworzGalerie(album, startowe) {
       if (warstwy.some((w) => w.classList.contains("widoczne"))) return;
       const podglad = warstwy[widoczna]; // pełne zdjęcie wczytuje się w drugiej warstwie
       podglad.onload = () => {
-        if (!warstwy.some((w) => w.classList.contains("widoczne"))) podglad.classList.add("widoczne");
+        if (!warstwy.some((w) => w.classList.contains("widoczne"))) przejscie(podglad, null, 0);
       };
       podglad.src = zdjecie(album, nr).male;
     }, 300);
   }
 
-  function pokaz(nowy) {
+  // kier: 1 – dalej, -1 – wstecz, 0 – bez ruchu (pierwsze zdjęcie)
+  function pokaz(nowy, kier = 0) {
     nr = zawin(nowy);
     const polecenie = ++ostatnie;
     licznik.textContent = `${nr} / ${album.count}`;
@@ -79,11 +92,27 @@ function otworzGalerie(album, startowe) {
     wczytaj(ukryta, nr).then(() => {
       if (polecenie !== ostatnie) return; // w międzyczasie kliknięto dalej
       ukryta.alt = `${album.title} – zdjęcie ${nr} z ${album.count}`;
-      ukryta.classList.add("widoczne");
-      for (const w of warstwy) if (w !== ukryta) w.classList.remove("widoczne");
+      const stara = warstwy.find((w) => w !== ukryta && w.classList.contains("widoczne"));
+      przejscie(ukryta, stara, kier);
       widoczna = warstwy.indexOf(ukryta);
       wczytajSasiednie();
     });
+  }
+
+  function przejscie(nowe, stare, kier) {
+    const { czas, krzywa, ruch, znikanieStarego } = PRZEJSCIE;
+    for (const w of warstwy) w.getAnimations().forEach((a) => a.finish()); // poprzednie od razu do końca
+    nowe.classList.add("widoczne");
+    nowe.animate(
+      [{ opacity: 0, transform: `translateX(${kier * ruch}px)` }, { opacity: 1, transform: "none" }],
+      { duration: czas, easing: krzywa }
+    );
+    if (!stare) return;
+    stare.classList.remove("widoczne");
+    stare.animate(
+      [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-kier * ruch}px)` }],
+      { duration: czas * znikanieStarego, easing: krzywa }
+    );
   }
 
   function wczytaj(img, numer) {

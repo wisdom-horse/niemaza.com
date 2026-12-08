@@ -313,11 +313,10 @@ a {
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow: hidden; /* przesuwane zdjęcie nie wychodzi poza ramkę */
 }
 
-/* Dwie warstwy zdjęć (album.js), które przenikają się jednocześnie. Nowe leży NAD starym
-   i szybko nabiera krycia, stare gaśnie najpierw powoli, potem szybciej – razem zawsze
-   zakrywają tło, więc nic nie ciemnieje, a przy innych proporcjach stare nie zostaje za długo. */
+/* Dwie warstwy zdjęć. Przejście między nimi animuje album.js (PRZEJSCIE). */
 .ramka__zdjecie {
   position: absolute;
   inset: 0;
@@ -326,13 +325,11 @@ a {
   object-fit: contain;
   object-position: 50% 100%; /* dół zdjęcia zawsze na dole ramki – równo ze stopką obok */
   opacity: 0;
-  transition: opacity 0.3s cubic-bezier(0.6, 0, 1, 1); /* znikanie */
 }
 
 .ramka__zdjecie.widoczne {
-  z-index: 1;
+  z-index: 1; /* nowe zdjęcie zawsze nad starym */
   opacity: 1;
-  transition: opacity 0.3s cubic-bezier(0, 0, 0.2, 1); /* pojawianie */
 }
 
 .strzalka {
