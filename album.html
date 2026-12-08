@@ -41,6 +41,10 @@
     </aside>
   </main>
 
+  <!-- Chrome i Edge przygotowują stronę w tle już po najechaniu na link – kliknięcie otwiera ją od razu -->
+  <script type="speculationrules">
+    { "prerender": [{ "where": { "href_matches": "/" }, "eagerness": "moderate" }] }
+  </script>
   <script src="albums.js"></script>
   <script src="album.js"></script>
 </body>

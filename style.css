@@ -139,28 +139,43 @@ a {
   aspect-ratio: 3 / 2;
   margin-bottom: 0.75rem;
   transition: transform 0.3s var(--plynnie);
+  will-change: transform; /* przygotowane do animacji z góry – bez szarpnięcia na starcie */
 }
 
+/* Karta to czarne tło ze zdjęciem. Przyciemnienie robimy przezroczystością zdjęcia,
+   a nie filtrem – przezroczystość liczy karta graficzna, więc animacja nie przycina. */
 .karta {
   position: absolute;
   inset: 0;
+  background: #000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.6s var(--plynnie);
+  will-change: transform;
+}
+
+.karta img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  transition: transform 0.6s var(--plynnie), filter 0.6s;
+  transition: opacity 0.6s;
 }
 
 /* dwa zdjęcia pod spodem – ledwo wystają */
 .karta--2 {
   transform: translate(5px, 5px) rotate(3deg);
-  filter: brightness(0.75);
+}
+
+.karta--2 img {
+  opacity: 0.75;
 }
 
 .karta--3 {
   transform: translate(-4px, 4px) rotate(-2.5deg);
-  filter: brightness(0.6);
+}
+
+.karta--3 img {
+  opacity: 0.6;
 }
 
 /* po najechaniu: zdjęcia spod spodu lekko się odsłaniają, całość delikatnie rośnie */
@@ -172,13 +187,21 @@ a {
 .stos:hover .karta--2,
 .stos:focus-visible .karta--2 {
   transform: translate(0.5%, -1.5%) rotate(4deg);
-  filter: brightness(0.9);
 }
 
 .stos:hover .karta--3,
 .stos:focus-visible .karta--3 {
   transform: translate(-0.5%, 1%) rotate(-4deg);
-  filter: brightness(0.85);
+}
+
+.stos:hover .karta--2 img,
+.stos:focus-visible .karta--2 img {
+  opacity: 0.9;
+}
+
+.stos:hover .karta--3 img,
+.stos:focus-visible .karta--3 img {
+  opacity: 0.85;
 }
 
 .stos:focus-visible {
@@ -290,7 +313,8 @@ a {
   min-height: 0;
 }
 
-/* dwie warstwy zdjęć, które przenikają się przy zmianie (album.js) */
+/* Dwie warstwy zdjęć (album.js). Nowe zdjęcie pojawia się NAD starym,
+   a stare gaśnie dopiero, gdy jest już przykryte – bez przyciemnienia w połowie. */
 .ramka__zdjecie {
   position: absolute;
   inset: 0;
@@ -298,24 +322,25 @@ a {
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.2s ease 0.25s; /* znikanie: z opóźnieniem, już pod nowym */
 }
 
 .ramka__zdjecie.widoczne {
+  z-index: 1;
   opacity: 1;
+  transition-delay: 0s;
+  transition-duration: 0.25s;
 }
 
 .strzalka {
   position: absolute;
   top: 50%;
-  z-index: 1;
+  z-index: 2;
   width: 3rem;
   height: 3rem;
   border: 1px solid rgba(255, 254, 242, 0.35);
   border-radius: 50%;
-  background: rgba(18, 18, 18, 0.45);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(18, 18, 18, 0.55); /* bez rozmycia tła – to ono potrafiło przycinać przejścia */
   color: var(--tekst);
   font: inherit;
   font-size: 1.25rem;

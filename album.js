@@ -1,7 +1,8 @@
 // GALERIA: album.html?a=<slug>&z=<numer zdjęcia>
 //
-// Ramka ma dwie warstwy <img>. Nowe zdjęcie wczytuje się w warstwie ukrytej,
-// a gdy jest gotowe – płynnie przenika się z poprzednim. Ekran nigdy nie robi się pusty.
+// Ramka ma dwie warstwy <img>. Nowe zdjęcie wczytuje się i dekoduje w warstwie ukrytej,
+// a gdy jest gotowe – pojawia się NAD poprzednim, które znika dopiero pod nim.
+// Dzięki temu nie ma przyciemnienia w połowie przejścia, a ekran nigdy nie jest pusty.
 
 const parametry = new URLSearchParams(location.search);
 const album = ALBUMS.find((a) => a.slug === parametry.get("a"));
@@ -16,15 +17,14 @@ function otworzGalerie(album, startowe) {
   const ramka = document.getElementById("ramka");
   const warstwy = [...ramka.querySelectorAll(".ramka__zdjecie")];
   const licznik = document.getElementById("licznik");
-  const ROZMIAR = "(min-width: 901px) calc(100vw - 25rem), 100vw"; // szerokość ramki dla srcset
 
   let nr = zawin(startowe);
   let widoczna = 0; // która warstwa jest teraz na wierzchu
   let ostatnie = 0; // numer ostatniego polecenia – spóźnione wczytania są pomijane
 
   wypelnijOpis();
-  pokazPodglad();
   pokaz(nr);
+  podgladGdyWolno();
 
   document.getElementById("poprzednie").addEventListener("click", () => pokaz(nr - 1));
   document.getElementById("nastepne").addEventListener("click", () => pokaz(nr + 1));
@@ -56,15 +56,17 @@ function otworzGalerie(album, startowe) {
     }
   }
 
-  // Przy wejściu od razu pokazujemy małą wersję pierwszego zdjęcia (zwykle jest już
-  // w pamięci ze strony głównej), a pełna jakość płynnie dochodzi po chwili.
-  function pokazPodglad() {
-    const podglad = warstwy[0];
-    podglad.addEventListener("load", () => {
-      const nicJeszczeNieWidac = !warstwy.some((w) => w.classList.contains("widoczne"));
-      if (nicJeszczeNieWidac) podglad.classList.add("widoczne");
-    }, { once: true });
-    podglad.src = zdjecie(album, nr).male;
+  // Przy wejściu pełna jakość zwykle jest już w pamięci (pobrana po najechaniu na stos).
+  // Tylko gdy się spóźnia, na chwilę pokazujemy miniaturę, a ostre zdjęcie przykrywa ją potem.
+  function podgladGdyWolno() {
+    setTimeout(() => {
+      if (warstwy.some((w) => w.classList.contains("widoczne"))) return;
+      const podglad = warstwy[widoczna]; // pełne zdjęcie wczytuje się w drugiej warstwie
+      podglad.onload = () => {
+        if (!warstwy.some((w) => w.classList.contains("widoczne"))) podglad.classList.add("widoczne");
+      };
+      podglad.src = zdjecie(album, nr).male;
+    }, 300);
   }
 
   function pokaz(nowy) {
@@ -78,8 +80,8 @@ function otworzGalerie(album, startowe) {
       if (polecenie !== ostatnie) return; // w międzyczasie kliknięto dalej
       ukryta.alt = `${album.title} – zdjęcie ${nr} z ${album.count}`;
       ukryta.classList.add("widoczne");
-      warstwy[widoczna].classList.remove("widoczne");
-      widoczna = 1 - widoczna;
+      for (const w of warstwy) if (w !== ukryta) w.classList.remove("widoczne");
+      widoczna = warstwy.indexOf(ukryta);
       wczytajSasiednie();
     });
   }
@@ -90,7 +92,7 @@ function otworzGalerie(album, startowe) {
     }
     img.dataset.nr = numer;
     const z = zdjecie(album, numer);
-    return new Promise((gotowe) => {
+    const wczytane = new Promise((gotowe) => {
       img.onload = gotowe;
       img.onerror = () => {
         // brak wersji WebP (np. podgląd na komputerze) – bierzemy oryginalny JPG
@@ -98,17 +100,19 @@ function otworzGalerie(album, startowe) {
         img.removeAttribute("srcset");
         img.src = z.oryginal;
       };
-      img.sizes = ROZMIAR;
+      img.sizes = ROZMIAR_GALERII;
       img.srcset = z.srcset;
       img.src = z.oryginal;
     });
+    // dekodowanie poza głównym wątkiem – samo przejście nie ma już nic do liczenia
+    return wczytane.then(() => img.decode().catch(() => {}));
   }
 
   // sąsiednie zdjęcia pobieramy dopiero, gdy bieżące jest gotowe – nie konkurują o łącze
   function wczytajSasiednie() {
     for (const sasiad of [nr + 1, nr - 1]) {
       const img = new Image();
-      img.sizes = ROZMIAR;
+      img.sizes = ROZMIAR_GALERII;
       img.srcset = zdjecie(album, zawin(sasiad)).srcset;
     }
   }

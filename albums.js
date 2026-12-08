@@ -63,6 +63,9 @@ const ALBUMS = [
   podczas wdrożenia (narzedzia/zdjecia.py). Na Twoim komputerze ich nie ma –
   wtedy strona sama sięga po oryginalny JPG.
 */
+// szerokość, w jakiej galeria pokazuje zdjęcie – przeglądarka dobiera do niej wersję z srcset
+const ROZMIAR_GALERII = "(min-width: 901px) calc(100vw - 25rem), 100vw";
+
 function zdjecie(album, nr) {
   const nazwa = `${album.slug}-${nr}`;
   return {
