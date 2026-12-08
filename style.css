@@ -1,13 +1,15 @@
-/* 1. Rejestrujemy czcionkę Arbutus Slab */
+/* ---------- 1. Czcionki ---------- */
 @font-face {
   font-family: "ArbutusSlab";
   src: url("fonts/ArbutusSlab-Regular.ttf");
+  font-display: swap;
 }
 
 @font-face {
   font-family: "Lato";
   src: url("fonts/Lato-Light.ttf");
   font-weight: 300;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -15,6 +17,7 @@
   font-family: "Lato";
   src: url("fonts/Lato-Regular.ttf");
   font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -22,7 +25,7 @@
   font-family: "Lato";
   src: url("fonts/Lato-LightItalic.ttf");
   font-weight: 300;
-  fonst-style: italic;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -34,50 +37,364 @@
   font-display: swap;
 }
 
-/* 2. Wygląd całej strony */
-body {
-  margin: 0;
-  background: #1B1B1B;
-  color: #FFFEF2;
-  font-family: "Lato", sans-serif;
+/* ---------- 2. Podstawy ---------- */
+:root {
+  --tlo: #1b1b1b;
+  --tekst: #fffef2;
+  --przygaszony: rgba(255, 254, 242, 0.6);
 }
 
-/* 3. Nagłówek z logo */
-header {
-  padding: 2rem;
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--tlo);
+  color: var(--tekst);
+  font-family: "Lato", sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
 }
 
 .logo {
-  color: #FFFEF2;
-  text-decoration: none;
-  font-size: 2rem;
   font-family: "ArbutusSlab", serif;
+  font-weight: normal;
+  color: var(--tekst);
+  text-decoration: none;
+  margin: 0;
+  line-height: 1;
 }
 
-/* 4. Galeria zdjęć – rzędy bez przycinania */
-.galeria {
+/* ---------- 3. Strona główna: logo w środku, stosy wokół ---------- */
+.scena {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "a logo b"
+    "c logo d"
+    "e omnie f";
+  gap: 5rem 4rem;
+  align-items: center;
+  justify-items: center;
+  max-width: 1300px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 5rem 3rem 3rem;
+}
+
+.logo--duze {
+  grid-area: logo;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  text-align: center;
+}
+
+.omnie {
+  grid-area: omnie;
+  max-width: 34ch;
+  text-align: center;
+}
+
+.omnie h2 {
+  font-weight: 300;
+  font-style: italic;
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+  color: var(--przygaszony);
+}
+
+.omnie p {
+  margin: 0;
+}
+
+/* Rozrzucenie stosów, żeby nie stały w równym rzędzie */
+.stos:nth-of-type(1) { --dx: 10%;  --dy: 0; }
+.stos:nth-of-type(2) { --dx: -12%; --dy: 2rem; }
+.stos:nth-of-type(3) { --dx: -6%;  --dy: 1rem; }
+.stos:nth-of-type(4) { --dx: 8%;   --dy: -1.5rem; }
+.stos:nth-of-type(5) { --dx: 14%;  --dy: -1rem; }
+.stos:nth-of-type(6) { --dx: -10%; --dy: 0.5rem; }
+
+/* ---------- 4. Stos zdjęć ---------- */
+.stos {
+  position: relative;
+  left: var(--dx, 0);
+  top: var(--dy, 0);
+  display: block;
+  width: min(100%, 280px);
+  text-decoration: none;
+  text-align: center;
+  animation: plywanie calc(6s + var(--i) * 0.7s) ease-in-out calc(var(--i) * -1.3s) infinite alternate;
+}
+
+@keyframes plywanie {
+  from { transform: translate(-4px, -8px) rotate(-1deg); }
+  to   { transform: translate(4px, 8px) rotate(1deg); }
+}
+
+.stos__karty {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 1.25rem;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.karta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s;
+}
+
+/* Dwa zdjęcia pod spodem – ledwo wystają */
+.karta--2 {
+  transform: translate(5px, 5px) rotate(2deg);
+  filter: brightness(0.75);
+}
+
+.karta--3 {
+  transform: translate(-5px, 8px) rotate(-2.5deg);
+  filter: brightness(0.6);
+}
+
+/* Po najechaniu: zdjęcia się odsłaniają, całość lekko rośnie */
+.stos:hover .stos__karty,
+.stos:focus-visible .stos__karty {
+  transform: scale(1.07);
+}
+
+.stos:hover .karta--2,
+.stos:focus-visible .karta--2 {
+  transform: translate(22%, -6%) rotate(8deg);
+  filter: brightness(0.9);
+}
+
+.stos:hover .karta--3,
+.stos:focus-visible .karta--3 {
+  transform: translate(-22%, 4%) rotate(-8deg);
+  filter: brightness(0.85);
+}
+
+.stos:focus-visible {
+  outline: none;
+}
+
+.stos:focus-visible .stos__tytul {
+  text-decoration: underline;
+}
+
+.stos__tytul {
+  display: block;
+  font-weight: 400;
+}
+
+.stos__liczba {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--przygaszony);
+}
+
+/* ---------- 5. Widok albumu ---------- */
+.album-naglowek {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1.5rem 2rem;
+}
+
+.logo--male {
+  font-size: 1.75rem;
+}
+
+.powrot {
+  text-decoration: none;
+  color: var(--przygaszony);
+  transition: color 0.2s;
+}
+
+.powrot:hover {
+  color: var(--tekst);
+}
+
+.album {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 3rem;
+  padding: 0 2rem 2rem;
+  align-items: start;
+}
+
+.przegladarka {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.przegladarka__zdjecie {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: calc(100vh - 9rem);
+  min-height: 300px;
+}
+
+.przegladarka__zdjecie img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: opacity 0.25s;
+}
+
+.przegladarka__zdjecie img.znika {
+  opacity: 0;
+}
+
+.strzalka {
+  background: none;
+  border: 1px solid rgba(255, 254, 242, 0.25);
+  color: var(--tekst);
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.strzalka:hover,
+.strzalka:focus-visible {
+  background: rgba(255, 254, 242, 0.08);
+  border-color: var(--tekst);
+}
+
+.licznik {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin: 0;
+  color: var(--przygaszony);
+  font-size: 0.9rem;
+}
+
+.opis {
+  position: sticky;
+  top: 2rem;
+}
+
+.opis h1 {
+  font-family: "ArbutusSlab", serif;
+  font-weight: normal;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin: 0 0 1rem;
+}
+
+.opis p {
+  margin: 0 0 1rem;
+}
+
+/* ---------- 6. Stopka ---------- */
+.stopka {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 0 2rem;
+  gap: 0.5rem 1.5rem;
+  justify-content: center;
+  align-items: baseline;
+  padding: 3rem 2rem;
+  font-size: 0.95rem;
+  color: var(--przygaszony);
 }
 
-.galeria img {
-  flex: var(--r) 1 calc(var(--r) * 300px);
-  min-width: 0;
-  height: auto;
-  display: block;
+.stopka p {
+  margin: 0;
 }
 
-.galeria::after {
-  content: "";
-  flex-grow: 1000000;
+.stopka a {
+  color: var(--tekst);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 254, 242, 0.3);
 }
 
-/* 5. Stopka */
-footer {
-  padding: 2rem;
-  font-size: 0.9rem;
-  opacity: 0.5;
+.stopka a:hover {
+  border-color: var(--tekst);
+}
+
+.stopka__prawa {
+  width: 100%;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+/* ---------- 7. Mniejsze ekrany ---------- */
+@media (max-width: 900px) {
+  .scena {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "logo logo"
+      "omnie omnie"
+      "a b"
+      "c d"
+      "e f";
+    gap: 3.5rem 2rem;
+    min-height: 0;
+    padding: 4rem 1.5rem 2rem;
+  }
+
+  .stos {
+    left: 0;
+    top: 0;
+  }
+
+  .album {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 0 1rem 2rem;
+  }
+
+  .przegladarka__zdjecie {
+    height: auto;
+    max-height: 75vh;
+  }
+
+  .opis {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .scena {
+    grid-template-columns: 1fr;
+    grid-template-areas: "logo" "omnie" "a" "b" "c" "d" "e" "f";
+  }
+
+  .strzalka {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .album-naglowek {
+    padding: 1.25rem 1rem;
+  }
+}
+
+/* Osoby, które wyłączyły animacje w systemie, dostają spokojną wersję */
+@media (prefers-reduced-motion: reduce) {
+  .stos {
+    animation: none;
+  }
+
+  .stos__karty,
+  .karta {
+    transition: none;
+  }
 }

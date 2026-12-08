@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>niemaza+co.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="strona-albumu">
+
+  <header class="album-naglowek">
+    <a href="/" class="logo logo--male">niemaza+co.</a>
+    <a href="/" class="powrot">← wszystkie albumy</a>
+  </header>
+
+  <main class="album">
+    <section class="przegladarka" aria-label="Zdjęcia">
+      <button class="strzalka strzalka--lewo" id="poprzednie" aria-label="Poprzednie zdjęcie">&#8592;</button>
+      <figure class="przegladarka__zdjecie">
+        <img id="zdjecie" alt="">
+      </figure>
+      <button class="strzalka strzalka--prawo" id="nastepne" aria-label="Następne zdjęcie">&#8594;</button>
+      <p class="licznik" id="licznik" aria-live="polite"></p>
+    </section>
+
+    <aside class="opis">
+      <h1 id="tytul"></h1>
+      <div id="opis"></div>
+    </aside>
+  </main>
+
+  <footer class="stopka">
+    <p>Kontakt:</p>
+    <a href="mailto:lobaczewskidawid@gmail.com">lobaczewskidawid@gmail.com</a>
+    <a href="tel:+48888777405">888 777 405</a>
+    <p class="stopka__prawa">© 2026 niemaza+co.</p>
+  </footer>
+
+  <script src="albums.js"></script>
+  <script src="album.js"></script>
+</body>
+</html>
