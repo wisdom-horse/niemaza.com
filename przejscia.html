@@ -44,7 +44,7 @@
         <div class="wybor" id="wybor"></div>
         <div class="suwak">
           <label for="czas">długość: <span id="czasTekst"></span></label>
-          <input type="range" id="czas" min="0.1" max="1.2" step="0.05" value="0.4">
+          <input type="range" id="czas" min="0.1" max="1.2" step="0.05" value="0.5">
         </div>
       </div>
     </aside>
@@ -54,41 +54,31 @@
   <script>
     // Każdy efekt mówi, jak ma się poruszać nowe i stare zdjęcie.
     // kier = 1 przy „dalej”, -1 przy „wstecz”. d = długość w ms.
-    const plynnie = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+    // Krzywe: jak szybko animacja przyspiesza i zwalnia. Im mocniejsza, tym wolniejszy
+    // początek i koniec, a szybszy środek.
+    const KRZYWE = {
+      liniowa:   { nazwa: "liniowa", opis: "równe tempo od początku do końca", wartosc: "linear" },
+      lagodna:   { nazwa: "łagodna", opis: "delikatne rozpędzenie i hamowanie", wartosc: "cubic-bezier(0.45, 0, 0.55, 1)" },
+      srednia:   { nazwa: "średnia", opis: "", wartosc: "cubic-bezier(0.65, 0, 0.35, 1)" },
+      mocna:     { nazwa: "mocna", opis: "", wartosc: "cubic-bezier(0.83, 0, 0.17, 1)" },
+      bmocna:    { nazwa: "bardzo mocna", opis: "prawie stoi na początku i końcu, środek błyskawiczny", wartosc: "cubic-bezier(0.9, 0, 0.1, 1)" },
+      wyhamowanie: { nazwa: "tylko hamowanie", opis: "rusza od razu, zwalnia na końcu", wartosc: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      odwrotna:  { nazwa: "szybki start i koniec", opis: "rusza i kończy szybko, zwalnia w środku", wartosc: "cubic-bezier(0.15, 0.7, 0.85, 0.3)" },
+    };
+
+    // Każdy efekt mówi, jak ma się poruszać nowe i stare zdjęcie.
+    // kier = 1 przy „dalej”, -1 przy „wstecz”; d = długość w ms; k = krzywa.
     const EFEKTY = {
-      brak: {
-        nazwa: "bez animacji", opis: "natychmiastowa podmiana – najbardziej surowe",
-        nowe: () => [], stare: () => [],
-      },
-      przenikanie: {
-        nazwa: "przenikanie", opis: "jedno płynnie przechodzi w drugie (to, co jest teraz)",
-        nowe: (k, d) => [[{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: "cubic-bezier(0,0,0.2,1)" }],
-        stare: (k, d) => [[{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: "cubic-bezier(0.6,0,1,1)" }],
-      },
-      przezTlo: {
-        nazwa: "przez tło", opis: "stare gaśnie, chwila tła, nowe się zapala – spokojny „oddech”",
-        nowe: (k, d) => [[{ opacity: 0 }, { opacity: 1 }], { duration: d / 2, delay: d / 2, easing: "ease-out", fill: "backwards" }],
-        stare: (k, d) => [[{ opacity: 1 }, { opacity: 0 }], { duration: d / 2, easing: "ease-in" }],
-      },
-      przesuniecie: {
-        nazwa: "przesunięcie", opis: "jak karuzela – zdjęcia przesuwają się w bok",
-        nowe: (k, d) => [[{ transform: `translateX(${k * 100}%)` }, { transform: "none" }], { duration: d, easing: plynnie }],
-        stare: (k, d) => [[{ transform: "none" }, { transform: `translateX(${-k * 100}%)` }], { duration: d, easing: plynnie }],
-      },
       lekkiRuch: {
         nazwa: "przenikanie z lekkim ruchem", opis: "nowe wsuwa się o kilka pikseli w kierunku kliknięcia",
-        nowe: (k, d) => [[{ opacity: 0, transform: `translateX(${k * 24}px)` }, { opacity: 1, transform: "none" }], { duration: d, easing: plynnie }],
-        stare: (k, d) => [[{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-k * 24}px)` }], { duration: d * 0.7, easing: "ease-in" }],
-      },
-      przyblizenie: {
-        nazwa: "przenikanie z przybliżeniem", opis: "nowe lekko „osiada” z minimalnego powiększenia",
-        nowe: (k, d) => [[{ opacity: 0, transform: "scale(1.03)" }, { opacity: 1, transform: "none" }], { duration: d, easing: plynnie }],
-        stare: (k, d) => [[{ opacity: 1 }, { opacity: 0 }], { duration: d * 0.7, easing: "ease-in" }],
+        nowe: (kier, d, k) => [[{ opacity: 0, transform: `translateX(${kier * 24}px)` }, { opacity: 1, transform: "none" }], { duration: d, easing: k }],
+        // stare znika szybciej niż pojawia się nowe – krawędzie szerszych zdjęć nie zostają dłużej
+        stare: (kier, d, k) => [[{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-kier * 24}px)` }], { duration: d * 0.6, easing: k }],
       },
       odsloniecie: {
         nazwa: "odsłonięcie", opis: "nowe zdjęcie zasłania stare jak kurtyna",
-        nowe: (k, d) => [[{ clipPath: k > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { duration: d, easing: plynnie }],
-        stare: (k, d) => [[{ opacity: 1 }, { opacity: 1 }], { duration: d }],
+        nowe: (kier, d, k) => [[{ clipPath: kier > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { duration: d, easing: k }],
+        stare: (kier, d) => [[{ opacity: 1 }, { opacity: 1 }], { duration: d }],
       },
     };
 
@@ -97,12 +87,19 @@
     const wybor = document.getElementById("wybor");
     const czas = document.getElementById("czas");
     const wyborAlbumu = document.getElementById("album");
-    let album = ALBUMS[0], nr = 1, widoczna = 0, ostatnie = 0, efekt = "przenikanie";
+    let album = ALBUMS[0], nr = 1, widoczna = 0, ostatnie = 0, efekt = "lekkiRuch", krzywa = "srednia";
 
     for (const [klucz, e] of Object.entries(EFEKTY)) {
       wybor.insertAdjacentHTML("beforeend", `<label><input type="radio" name="efekt" value="${klucz}" ${klucz === efekt ? "checked" : ""}> <span>${e.nazwa}</span></label><small>${e.opis}</small>`);
     }
-    wybor.addEventListener("change", (e) => (efekt = e.target.value));
+    wybor.insertAdjacentHTML("beforeend", `<p style="margin:1.5rem 0 0.5rem">krzywa animacji</p>`);
+    for (const [klucz, k] of Object.entries(KRZYWE)) {
+      wybor.insertAdjacentHTML("beforeend", `<label><input type="radio" name="krzywa" value="${klucz}" ${klucz === krzywa ? "checked" : ""}> <span>${k.nazwa}</span></label>${k.opis ? `<small>${k.opis}</small>` : ""}`);
+    }
+    wybor.addEventListener("change", (e) => {
+      if (e.target.name === "efekt") efekt = e.target.value;
+      if (e.target.name === "krzywa") krzywa = e.target.value;
+    });
     const pokazCzas = () => (document.getElementById("czasTekst").textContent = `${Number(czas.value).toFixed(2)} s`);
     czas.addEventListener("input", pokazCzas); pokazCzas();
     ALBUMS.forEach((a, i) => wyborAlbumu.insertAdjacentHTML("beforeend", `<option value="${i}">${a.title}</option>`));
@@ -127,7 +124,8 @@
         const d = czas.value * 1000, e = EFEKTY[efekt];
         nowa.style.zIndex = 1; stara.style.zIndex = 0;
         nowa.style.opacity = 1;
-        const [kn, on] = e.nowe(kier, d), [ks, os] = e.stare(kier, d);
+        const k = KRZYWE[krzywa].wartosc;
+        const [kn, on] = e.nowe(kier, d, k), [ks, os] = e.stare(kier, d, k);
         if (kn) nowa.animate(kn, on);
         const znik = ks ? stara.animate(ks, os).finished : Promise.resolve();
         znik.then(() => { if (polecenie === ostatnie) stara.style.opacity = 0; });
