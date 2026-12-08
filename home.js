@@ -39,8 +39,12 @@ function stworzStos(album, i) {
     <span class="stos__liczba">${album.count} ${odmianaZdjec(album.count)}</span>
   `;
 
-  // po najechaniu zaczynamy pobierać pierwsze zdjęcie galerii – po kliknięciu już czeka
-  const pobierzGalerie = () => (new Image().src = zdjecie(album, 1).male);
+  // po najechaniu pobieramy pierwsze zdjęcie galerii w pełnej jakości – po kliknięciu już czeka
+  const pobierzGalerie = () => {
+    const img = new Image();
+    img.sizes = ROZMIAR_GALERII;
+    img.srcset = zdjecie(album, 1).srcset;
+  };
   stos.addEventListener("pointerenter", pobierzGalerie, { once: true });
   stos.addEventListener("focus", pobierzGalerie, { once: true });
 
@@ -50,21 +54,13 @@ function stworzStos(album, i) {
 function karta(album, nr, klasa, alt = "") {
   const z = zdjecie(album, nr);
   // gdy miniatury nie ma (np. podgląd na komputerze), bierzemy oryginalny JPG
-  return `<img class="karta ${klasa}" src="${z.male}" alt="${alt}" width="640" height="427"
-    onerror="this.onerror = null; this.src = '${z.oryginal}'">`;
+  return `<span class="karta ${klasa}"><img src="${z.male}" alt="${alt}" width="640" height="427"
+    decoding="async" onerror="this.onerror = null; this.src = '${z.oryginal}'"></span>`;
 }
 
+// czekamy aż zdjęcia będą pobrane i zdekodowane – wtedy pojawiają się bez szarpnięcia
 function wczytane(obrazki) {
-  return Promise.all(
-    [...obrazki].map((img) =>
-      img.complete
-        ? null
-        : new Promise((gotowe) => {
-            img.addEventListener("load", gotowe, { once: true });
-            img.addEventListener("error", gotowe, { once: true });
-          })
-    )
-  );
+  return Promise.all([...obrazki].map((img) => img.decode().catch(() => {})));
 }
 
 function czekaj(ms) {

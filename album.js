@@ -1,7 +1,18 @@
 // GALERIA: album.html?a=<slug>&z=<numer zdjęcia>
 //
-// Ramka ma dwie warstwy <img>. Nowe zdjęcie wczytuje się w warstwie ukrytej,
-// a gdy jest gotowe – płynnie przenika się z poprzednim. Ekran nigdy nie robi się pusty.
+// Ramka ma dwie warstwy <img>. Nowe zdjęcie wczytuje się i dekoduje w warstwie ukrytej,
+// a gdy jest gotowe – pojawia się NAD poprzednim (przenikanie z lekkim ruchem, niżej).
+// Ekran nigdy nie jest pusty.
+
+// Przejście: nowe zdjęcie wsuwa się o kilka pikseli w stronę kliknięcia i nabiera krycia,
+// stare w tym czasie gaśnie i odsuwa się – szybciej, żeby krawędzie szerszych zdjęć
+// nie zostawały na dłużej. Krzywa: rusza od razu, zwalnia na końcu.
+const PRZEJSCIE = {
+  czas: matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1000, // ms
+  krzywa: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  ruch: 24, // px
+  znikanieStarego: 0.6, // część czasu, w której gaśnie stare zdjęcie
+};
 
 const parametry = new URLSearchParams(location.search);
 const album = ALBUMS.find((a) => a.slug === parametry.get("a"));
@@ -16,22 +27,23 @@ function otworzGalerie(album, startowe) {
   const ramka = document.getElementById("ramka");
   const warstwy = [...ramka.querySelectorAll(".ramka__zdjecie")];
   const licznik = document.getElementById("licznik");
-  const ROZMIAR = "(min-width: 901px) calc(100vw - 25rem), 100vw"; // szerokość ramki dla srcset
 
   let nr = zawin(startowe);
   let widoczna = 0; // która warstwa jest teraz na wierzchu
   let ostatnie = 0; // numer ostatniego polecenia – spóźnione wczytania są pomijane
 
   wypelnijOpis();
-  pokazPodglad();
   pokaz(nr);
+  podgladGdyWolno();
 
-  document.getElementById("poprzednie").addEventListener("click", () => pokaz(nr - 1));
-  document.getElementById("nastepne").addEventListener("click", () => pokaz(nr + 1));
+  const wstecz = () => pokaz(nr - 1, -1);
+  const dalej = () => pokaz(nr + 1, 1);
+  document.getElementById("poprzednie").addEventListener("click", wstecz);
+  document.getElementById("nastepne").addEventListener("click", dalej);
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") pokaz(nr - 1);
-    if (e.key === "ArrowRight") pokaz(nr + 1);
+    if (e.key === "ArrowLeft") wstecz();
+    if (e.key === "ArrowRight") dalej();
     if (e.key === "Escape") location.href = "/";
   });
 
@@ -40,7 +52,7 @@ function otworzGalerie(album, startowe) {
   ramka.addEventListener("touchstart", (e) => (dotykX = e.touches[0].clientX), { passive: true });
   ramka.addEventListener("touchend", (e) => {
     const przesuniecie = e.changedTouches[0].clientX - dotykX;
-    if (Math.abs(przesuniecie) > 40) pokaz(przesuniecie < 0 ? nr + 1 : nr - 1);
+    if (Math.abs(przesuniecie) > 40) (przesuniecie < 0 ? dalej : wstecz)();
   });
 
   function wypelnijOpis() {
@@ -56,18 +68,21 @@ function otworzGalerie(album, startowe) {
     }
   }
 
-  // Przy wejściu od razu pokazujemy małą wersję pierwszego zdjęcia (zwykle jest już
-  // w pamięci ze strony głównej), a pełna jakość płynnie dochodzi po chwili.
-  function pokazPodglad() {
-    const podglad = warstwy[0];
-    podglad.addEventListener("load", () => {
-      const nicJeszczeNieWidac = !warstwy.some((w) => w.classList.contains("widoczne"));
-      if (nicJeszczeNieWidac) podglad.classList.add("widoczne");
-    }, { once: true });
-    podglad.src = zdjecie(album, nr).male;
+  // Przy wejściu pełna jakość zwykle jest już w pamięci (pobrana po najechaniu na stos).
+  // Tylko gdy się spóźnia, na chwilę pokazujemy miniaturę, a ostre zdjęcie przykrywa ją potem.
+  function podgladGdyWolno() {
+    setTimeout(() => {
+      if (warstwy.some((w) => w.classList.contains("widoczne"))) return;
+      const podglad = warstwy[widoczna]; // pełne zdjęcie wczytuje się w drugiej warstwie
+      podglad.onload = () => {
+        if (!warstwy.some((w) => w.classList.contains("widoczne"))) przejscie(podglad, null, 0);
+      };
+      podglad.src = zdjecie(album, nr).male;
+    }, 300);
   }
 
-  function pokaz(nowy) {
+  // kier: 1 – dalej, -1 – wstecz, 0 – bez ruchu (pierwsze zdjęcie)
+  function pokaz(nowy, kier = 0) {
     nr = zawin(nowy);
     const polecenie = ++ostatnie;
     licznik.textContent = `${nr} / ${album.count}`;
@@ -77,11 +92,27 @@ function otworzGalerie(album, startowe) {
     wczytaj(ukryta, nr).then(() => {
       if (polecenie !== ostatnie) return; // w międzyczasie kliknięto dalej
       ukryta.alt = `${album.title} – zdjęcie ${nr} z ${album.count}`;
-      ukryta.classList.add("widoczne");
-      warstwy[widoczna].classList.remove("widoczne");
-      widoczna = 1 - widoczna;
+      const stara = warstwy.find((w) => w !== ukryta && w.classList.contains("widoczne"));
+      przejscie(ukryta, stara, kier);
+      widoczna = warstwy.indexOf(ukryta);
       wczytajSasiednie();
     });
+  }
+
+  function przejscie(nowe, stare, kier) {
+    const { czas, krzywa, ruch, znikanieStarego } = PRZEJSCIE;
+    for (const w of warstwy) w.getAnimations().forEach((a) => a.finish()); // poprzednie od razu do końca
+    nowe.classList.add("widoczne");
+    nowe.animate(
+      [{ opacity: 0, transform: `translateX(${kier * ruch}px)` }, { opacity: 1, transform: "none" }],
+      { duration: czas, easing: krzywa }
+    );
+    if (!stare) return;
+    stare.classList.remove("widoczne");
+    stare.animate(
+      [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-kier * ruch}px)` }],
+      { duration: czas * znikanieStarego, easing: krzywa }
+    );
   }
 
   function wczytaj(img, numer) {
@@ -90,7 +121,7 @@ function otworzGalerie(album, startowe) {
     }
     img.dataset.nr = numer;
     const z = zdjecie(album, numer);
-    return new Promise((gotowe) => {
+    const wczytane = new Promise((gotowe) => {
       img.onload = gotowe;
       img.onerror = () => {
         // brak wersji WebP (np. podgląd na komputerze) – bierzemy oryginalny JPG
@@ -98,17 +129,19 @@ function otworzGalerie(album, startowe) {
         img.removeAttribute("srcset");
         img.src = z.oryginal;
       };
-      img.sizes = ROZMIAR;
+      img.sizes = ROZMIAR_GALERII;
       img.srcset = z.srcset;
       img.src = z.oryginal;
     });
+    // dekodowanie poza głównym wątkiem – samo przejście nie ma już nic do liczenia
+    return wczytane.then(() => img.decode().catch(() => {}));
   }
 
   // sąsiednie zdjęcia pobieramy dopiero, gdy bieżące jest gotowe – nie konkurują o łącze
   function wczytajSasiednie() {
     for (const sasiad of [nr + 1, nr - 1]) {
       const img = new Image();
-      img.sizes = ROZMIAR;
+      img.sizes = ROZMIAR_GALERII;
       img.srcset = zdjecie(album, zawin(sasiad)).srcset;
     }
   }

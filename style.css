@@ -109,7 +109,7 @@ a {
 
 .omnie {
   max-width: 34ch;
-  margin: 1rem auto 0;
+  margin: 0.5rem auto 0;
 }
 
 /* Rozrzucenie stosów: górne i dolne przysunięte do środka, boczne lekko na zewnątrz */
@@ -139,28 +139,43 @@ a {
   aspect-ratio: 3 / 2;
   margin-bottom: 0.75rem;
   transition: transform 0.3s var(--plynnie);
+  will-change: transform; /* przygotowane do animacji z góry – bez szarpnięcia na starcie */
 }
 
+/* Karta to czarne tło ze zdjęciem. Przyciemnienie robimy przezroczystością zdjęcia,
+   a nie filtrem – przezroczystość liczy karta graficzna, więc animacja nie przycina. */
 .karta {
   position: absolute;
   inset: 0;
+  background: #000;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 0.6s var(--plynnie);
+  will-change: transform;
+}
+
+.karta img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  transition: transform 0.6s var(--plynnie), filter 0.6s;
+  transition: opacity 0.6s;
 }
 
 /* dwa zdjęcia pod spodem – ledwo wystają */
 .karta--2 {
   transform: translate(5px, 5px) rotate(3deg);
-  filter: brightness(0.75);
+}
+
+.karta--2 img {
+  opacity: 0.75;
 }
 
 .karta--3 {
   transform: translate(-4px, 4px) rotate(-2.5deg);
-  filter: brightness(0.6);
+}
+
+.karta--3 img {
+  opacity: 0.6;
 }
 
 /* po najechaniu: zdjęcia spod spodu lekko się odsłaniają, całość delikatnie rośnie */
@@ -172,13 +187,21 @@ a {
 .stos:hover .karta--2,
 .stos:focus-visible .karta--2 {
   transform: translate(0.5%, -1.5%) rotate(4deg);
-  filter: brightness(0.9);
 }
 
 .stos:hover .karta--3,
 .stos:focus-visible .karta--3 {
   transform: translate(-0.5%, 1%) rotate(-4deg);
-  filter: brightness(0.85);
+}
+
+.stos:hover .karta--2 img,
+.stos:focus-visible .karta--2 img {
+  opacity: 0.9;
+}
+
+.stos:hover .karta--3 img,
+.stos:focus-visible .karta--3 img {
+  opacity: 0.85;
 }
 
 .stos:focus-visible {
@@ -275,9 +298,11 @@ a {
 }
 
 .przegladarka {
+  --wys-licznika: 1.5rem;
+  --odstep-licznika: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--odstep-licznika);
   min-width: 0;
   min-height: 0;
 }
@@ -288,34 +313,34 @@ a {
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow: hidden; /* przesuwane zdjęcie nie wychodzi poza ramkę */
 }
 
-/* dwie warstwy zdjęć, które przenikają się przy zmianie (album.js) */
+/* Dwie warstwy zdjęć. Przejście między nimi animuje album.js (PRZEJSCIE). */
 .ramka__zdjecie {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: 50% 100%; /* dół zdjęcia zawsze na dole ramki – równo ze stopką obok */
   opacity: 0;
-  transition: opacity 0.25s ease;
 }
 
 .ramka__zdjecie.widoczne {
+  z-index: 1; /* nowe zdjęcie zawsze nad starym */
   opacity: 1;
 }
 
 .strzalka {
   position: absolute;
   top: 50%;
-  z-index: 1;
+  z-index: 2;
   width: 3rem;
   height: 3rem;
   border: 1px solid rgba(255, 254, 242, 0.35);
   border-radius: 50%;
-  background: rgba(18, 18, 18, 0.45);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(18, 18, 18, 0.55); /* bez rozmycia tła – to ono potrafiło przycinać przejścia */
   color: var(--tekst);
   font: inherit;
   font-size: 1.25rem;
@@ -340,7 +365,9 @@ a {
 }
 
 .licznik {
+  height: var(--wys-licznika);
   margin: 0;
+  line-height: var(--wys-licznika);
   text-align: center;
   font-size: 0.9rem;
   color: var(--przygaszony);
@@ -352,6 +379,9 @@ a {
   justify-content: space-between;
   gap: 2rem;
   min-height: 0;
+  /* stopka kończy się na wysokości dołu zdjęcia, a nie licznika pod nim */
+  /* = wysokość licznika + odstęp nad nim, minus pół linijki – linia pisma równo z dołem zdjęcia */
+  padding-bottom: calc(1.5rem + 0.75rem - 0.5rem);
   overflow-y: auto;
 }
 
@@ -441,6 +471,11 @@ a {
 
   .opis {
     overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .ramka__zdjecie {
+    object-position: 50% 50%;
   }
 }
 
