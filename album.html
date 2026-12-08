@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>niemaza+co.</title>
+  <link rel="preload" href="fonts/ArbutusSlab-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="strona-albumu">
@@ -15,11 +16,11 @@
 
   <main class="album">
     <section class="przegladarka" aria-label="Zdjęcia">
-      <button class="strzalka strzalka--lewo" id="poprzednie" aria-label="Poprzednie zdjęcie">&#8592;</button>
-      <figure class="przegladarka__zdjecie">
+      <div class="ramka">
         <img id="zdjecie" alt="">
-      </figure>
-      <button class="strzalka strzalka--prawo" id="nastepne" aria-label="Następne zdjęcie">&#8594;</button>
+        <button class="strzalka strzalka--lewo" id="poprzednie" aria-label="Poprzednie zdjęcie">&#8592;</button>
+        <button class="strzalka strzalka--prawo" id="nastepne" aria-label="Następne zdjęcie">&#8594;</button>
+      </div>
       <p class="licznik" id="licznik" aria-live="polite"></p>
     </section>
 

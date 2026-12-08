@@ -6,6 +6,12 @@
   count  – ile jest zdjęć (pliki od -1 do -count). Dodajesz zdjęcie? Zwiększ liczbę.
   cover  – numer zdjęcia na wierzchu stosu
   description – Twój opis wydarzenia (może mieć kilka akapitów, oddzielonych \n\n)
+
+  MINIATURY: stosy na stronie głównej używają małych kopii zdjęć z folderu photos/stos/
+  (ta sama nazwa pliku, ok. 640 px). Dzięki nim strona główna ładuje się szybko.
+  Gdy dodasz nowe zdjęcie i zrobisz je okładką, a miniatury nie będzie, strona użyje
+  pełnego zdjęcia – zadziała, tylko wolniej. Miniaturę zrobisz w terminalu na Macu:
+    sips -Z 640 photos/NAZWA.jpg --out photos/stos/NAZWA.jpg
 */
 const ALBUMS = [
   {

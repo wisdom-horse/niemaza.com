@@ -139,6 +139,15 @@ a {
   width: min(100%, 280px);
   text-decoration: none;
   text-align: center;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* stos pokazuje się płynnie dopiero, gdy jego zdjęcia są wczytane (home.js) */
+.stos.gotowy {
+  opacity: 1;
+  transform: none;
 }
 
 .stos__karty {
@@ -212,7 +221,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 1.5rem 2rem;
+  padding: 1.25rem 2rem;
 }
 
 .logo--male {
@@ -231,60 +240,80 @@ a {
 
 .album {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 2.5rem;
   padding: 0 2rem 2rem;
   align-items: start;
 }
 
 .przegladarka {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-}
-
-.przegladarka__zdjecie {
-  margin: 0;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  height: calc(100vh - 9rem);
-  min-height: 300px;
+  gap: 0.75rem;
+  min-width: 0;
 }
 
-.przegladarka__zdjecie img {
+/* ramka ma dokładnie rozmiar zdjęcia – strzałki leżą na zdjęciu */
+.ramka {
+  position: relative;
   max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  min-width: 12rem;
+  min-height: 12rem;
+}
+
+.ramka img {
   display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 8rem);
+  max-height: calc(100dvh - 8rem);
   transition: opacity 0.25s;
 }
 
-.przegladarka__zdjecie img.znika {
+.ramka img.znika {
   opacity: 0;
 }
 
 .strzalka {
-  background: none;
-  border: 1px solid rgba(255, 254, 242, 0.25);
-  color: var(--tekst);
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
+  border: 1px solid rgba(255, 254, 242, 0.35);
+  background: rgba(27, 27, 27, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--tekst);
   font-size: 1.25rem;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  opacity: 0.75;
+  transition: opacity 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.strzalka--lewo {
+  left: 1rem;
+}
+
+.strzalka--prawo {
+  right: 1rem;
+}
+
+.ramka:hover .strzalka,
+.strzalka:focus-visible {
+  opacity: 1;
 }
 
 .strzalka:hover,
 .strzalka:focus-visible {
-  background: rgba(255, 254, 242, 0.08);
+  background: rgba(27, 27, 27, 0.7);
   border-color: var(--tekst);
 }
 
 .licznik {
-  grid-column: 1 / -1;
   text-align: center;
   margin: 0;
   color: var(--przygaszony);
@@ -365,9 +394,9 @@ a {
     padding: 0 1rem 2rem;
   }
 
-  .przegladarka__zdjecie {
-    height: auto;
-    max-height: 75vh;
+  .ramka img {
+    max-height: 80vh;
+    max-height: 80dvh;
   }
 
   .opis {
@@ -384,6 +413,15 @@ a {
   .strzalka {
     width: 2.5rem;
     height: 2.5rem;
+    opacity: 1;
+  }
+
+  .strzalka--lewo {
+    left: 0.5rem;
+  }
+
+  .strzalka--prawo {
+    right: 0.5rem;
   }
 
   .album-naglowek {
@@ -394,7 +432,8 @@ a {
 /* Osoby, które wyłączyły animacje w systemie, dostają spokojną wersję */
 @media (prefers-reduced-motion: reduce) {
   .stos {
-    animation: none;
+    transform: none;
+    transition: opacity 0.3s;
   }
 
   .stos__karty,
