@@ -70,33 +70,36 @@ a {
   line-height: 1;
 }
 
-/* ---------- 3. Strona główna: logo w środku, stosy wokół ---------- */
+/* ---------- 3. Strona główna: logo i "o mnie" w środku, stosy wokół ---------- */
 .scena {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-areas:
-    "a logo b"
-    "c logo d"
-    "e omnie f";
-  gap: 5rem 4rem;
+    "a srodek b"
+    "c srodek d"
+    "e srodek f";
+  gap: 2.5rem 3rem;
   align-items: center;
   justify-items: center;
   max-width: 1300px;
   min-height: 100vh;
   margin: 0 auto;
-  padding: 5rem 3rem 3rem;
+  padding: 3rem 2rem;
+}
+
+.srodek {
+  grid-area: srodek;
+  text-align: center;
+  max-width: 30rem;
 }
 
 .logo--duze {
-  grid-area: logo;
   font-size: clamp(2.5rem, 5vw, 4.5rem);
-  text-align: center;
 }
 
 .omnie {
-  grid-area: omnie;
   max-width: 34ch;
-  text-align: center;
+  margin: 2.5rem auto 0;
 }
 
 .omnie h2 {
@@ -111,13 +114,13 @@ a {
   margin: 0;
 }
 
-/* Rozrzucenie stosów, żeby nie stały w równym rzędzie */
-.stos:nth-of-type(1) { --dx: 10%;  --dy: 0; }
-.stos:nth-of-type(2) { --dx: -12%; --dy: 2rem; }
-.stos:nth-of-type(3) { --dx: -6%;  --dy: 1rem; }
-.stos:nth-of-type(4) { --dx: 8%;   --dy: -1.5rem; }
-.stos:nth-of-type(5) { --dx: 14%;  --dy: -1rem; }
-.stos:nth-of-type(6) { --dx: -10%; --dy: 0.5rem; }
+/* Rozrzucenie stosów: górne i dolne przysunięte do środka, boczne lekko na zewnątrz */
+.stos:nth-of-type(1) { --dx: 45%;  --dy: 3rem; }
+.stos:nth-of-type(2) { --dx: -45%; --dy: 3.5rem; }
+.stos:nth-of-type(3) { --dx: -8%;  --dy: 0; }
+.stos:nth-of-type(4) { --dx: 10%;  --dy: 0.5rem; }
+.stos:nth-of-type(5) { --dx: 45%;  --dy: -3rem; }
+.stos:nth-of-type(6) { --dx: -45%; --dy: -2.5rem; }
 
 /* ---------- 4. Stos zdjęć ---------- */
 .stos {
@@ -340,8 +343,7 @@ a {
   .scena {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "logo logo"
-      "omnie omnie"
+      "srodek srodek"
       "a b"
       "c d"
       "e f";
@@ -374,7 +376,7 @@ a {
 @media (max-width: 560px) {
   .scena {
     grid-template-columns: 1fr;
-    grid-template-areas: "logo" "omnie" "a" "b" "c" "d" "e" "f";
+    grid-template-areas: "srodek" "a" "b" "c" "d" "e" "f";
   }
 
   .strzalka {
