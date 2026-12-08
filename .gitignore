@@ -1,6 +1,7 @@
 .DS_Store
 
 # wersje zdjęć tworzone automatycznie przy wdrożeniu (narzedzia/zdjecia.py)
+photos/mini/
 photos/male/
 photos/srednie/
 photos/duze/

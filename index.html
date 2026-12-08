@@ -12,8 +12,8 @@
   <meta property="og:image" content="https://niemaza.com/photos/slub-ania-i-kamil-9.jpg">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/ArbutusSlab-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/Lato-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="fonts/Lato-Light.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css"> <!-- przy wdrożeniu wklejany do strony (narzedzia/strona.py) -->
   <script>
     // Animacja wejścia tylko przy pierwszym otwarciu strony w tej karcie.
     // Przy powrocie z galerii wszystko jest już wczytane, więc pokazujemy od razu.
@@ -45,7 +45,7 @@
   <script type="speculationrules">
     { "prerender": [{ "where": { "href_matches": "/album.html*" }, "eagerness": "moderate" }] }
   </script>
-  <script src="albums.js"></script>
-  <script src="home.js"></script>
+  <script src="albums.js?v=__WERSJA__" defer></script>
+  <script src="home.js?v=__WERSJA__" defer></script>
 </body>
 </html>

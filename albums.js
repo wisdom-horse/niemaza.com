@@ -59,18 +59,25 @@ const ALBUMS = [
 ];
 
 /*
-  Adresy plików jednego zdjęcia. Wersje male/srednie/duze (WebP) tworzy serwer
+  Adresy plików jednego zdjęcia. Wersje mini/male/srednie/duze (WebP) tworzy serwer
   podczas wdrożenia (narzedzia/zdjecia.py). Na Twoim komputerze ich nie ma –
   wtedy strona sama sięga po oryginalny JPG.
 */
 // szerokość, w jakiej galeria pokazuje zdjęcie – przeglądarka dobiera do niej wersję z srcset
 const ROZMIAR_GALERII = "(min-width: 901px) calc(100vw - 25rem), 100vw";
 
+// Numer wersji strony – serwer wstawia go przy każdym wdrożeniu (narzedzia/strona.py).
+// Dzięki niemu przeglądarka może trzymać zdjęcia u siebie nawet rok,
+// a po wgraniu zmian i tak pobierze nowe.
+const WERSJA = "__WERSJA__";
+
 function zdjecie(album, nr) {
   const nazwa = `${album.slug}-${nr}`;
+  const v = `?v=${WERSJA}`;
   return {
-    oryginal: `photos/${nazwa}.jpg`,
-    male: `photos/male/${nazwa}.webp`,
-    srcset: `photos/srednie/${nazwa}.webp 1280w, photos/duze/${nazwa}.webp 2000w`,
+    oryginal: `photos/${nazwa}.jpg${v}`,
+    mini: `photos/mini/${nazwa}.webp${v}`,
+    male: `photos/male/${nazwa}.webp${v}`,
+    srcset: `photos/srednie/${nazwa}.webp${v} 1280w, photos/duze/${nazwa}.webp${v} 2000w`,
   };
 }
