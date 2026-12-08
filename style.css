@@ -49,7 +49,7 @@ body {
   background: var(--tlo);
   color: var(--tekst);
   font-family: "Lato", sans-serif;
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1.6;
 }
 
@@ -113,12 +113,12 @@ a {
 }
 
 /* Rozrzucenie stosów: górne i dolne przysunięte do środka, boczne lekko na zewnątrz */
-.stos:nth-of-type(1) { --dx: 60%;  --dy: 3rem; }
-.stos:nth-of-type(2) { --dx: -60%; --dy: 3.5rem; }
+.stos:nth-of-type(1) { --dx: 70%;  --dy: 3rem; }
+.stos:nth-of-type(2) { --dx: -70%; --dy: 3.5rem; }
 .stos:nth-of-type(3) { --dx: -20%; --dy: 0; }
 .stos:nth-of-type(4) { --dx: 20%;  --dy: 0.5rem; }
-.stos:nth-of-type(5) { --dx: 60%;  --dy: -3rem; }
-.stos:nth-of-type(6) { --dx: -60%; --dy: -2.5rem; }
+.stos:nth-of-type(5) { --dx: 70%;  --dy: -2rem; }
+.stos:nth-of-type(6) { --dx: -70%; --dy: -1.5rem; }
 
 
 /* ---------- 4. Stos zdjęć ---------- */
@@ -138,7 +138,7 @@ a {
   position: relative;
   aspect-ratio: 3 / 2;
   margin-bottom: 0.75rem;
-  transition: transform 0.6s var(--plynnie);
+  transition: transform 0.3s var(--plynnie);
 }
 
 .karta {
@@ -154,30 +154,30 @@ a {
 
 /* dwa zdjęcia pod spodem – ledwo wystają */
 .karta--2 {
-  transform: translate(5px, 5px) rotate(2deg);
+  transform: translate(5px, 5px) rotate(3deg);
   filter: brightness(0.75);
 }
 
 .karta--3 {
-  transform: translate(-5px, 8px) rotate(-2.5deg);
+  transform: translate(-4px, 4px) rotate(-2.5deg);
   filter: brightness(0.6);
 }
 
 /* po najechaniu: zdjęcia spod spodu lekko się odsłaniają, całość delikatnie rośnie */
 .stos:hover .stos__karty,
 .stos:focus-visible .stos__karty {
-  transform: scale(1.07);
+  transform: scale(1.04);
 }
 
 .stos:hover .karta--2,
 .stos:focus-visible .karta--2 {
-  transform: translate(2%, -6%) rotate(4deg);
+  transform: translate(0.5%, -1.5%) rotate(4deg);
   filter: brightness(0.9);
 }
 
 .stos:hover .karta--3,
 .stos:focus-visible .karta--3 {
-  transform: translate(-2%, 4%) rotate(-4deg);
+  transform: translate(-0.5%, 1%) rotate(-4deg);
   filter: brightness(0.85);
 }
 
