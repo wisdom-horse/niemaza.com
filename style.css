@@ -298,9 +298,11 @@ a {
 }
 
 .przegladarka {
+  --wys-licznika: 1.5rem;
+  --odstep-licznika: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--odstep-licznika);
   min-width: 0;
   min-height: 0;
 }
@@ -313,23 +315,24 @@ a {
   min-height: 0;
 }
 
-/* Dwie warstwy zdjęć (album.js). Nowe zdjęcie pojawia się NAD starym,
-   a stare gaśnie dopiero, gdy jest już przykryte – bez przyciemnienia w połowie. */
+/* Dwie warstwy zdjęć (album.js), które przenikają się jednocześnie. Nowe leży NAD starym
+   i szybko nabiera krycia, stare gaśnie najpierw powoli, potem szybciej – razem zawsze
+   zakrywają tło, więc nic nie ciemnieje, a przy innych proporcjach stare nie zostaje za długo. */
 .ramka__zdjecie {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: 50% 100%; /* dół zdjęcia zawsze na dole ramki – równo ze stopką obok */
   opacity: 0;
-  transition: opacity 0.2s ease 0.25s; /* znikanie: z opóźnieniem, już pod nowym */
+  transition: opacity 0.3s cubic-bezier(0.6, 0, 1, 1); /* znikanie */
 }
 
 .ramka__zdjecie.widoczne {
   z-index: 1;
   opacity: 1;
-  transition-delay: 0s;
-  transition-duration: 0.25s;
+  transition: opacity 0.3s cubic-bezier(0, 0, 0.2, 1); /* pojawianie */
 }
 
 .strzalka {
@@ -365,7 +368,9 @@ a {
 }
 
 .licznik {
+  height: var(--wys-licznika);
   margin: 0;
+  line-height: var(--wys-licznika);
   text-align: center;
   font-size: 0.9rem;
   color: var(--przygaszony);
@@ -377,6 +382,9 @@ a {
   justify-content: space-between;
   gap: 2rem;
   min-height: 0;
+  /* stopka kończy się na wysokości dołu zdjęcia, a nie licznika pod nim */
+  /* = wysokość licznika + odstęp nad nim, minus pół linijki – linia pisma równo z dołem zdjęcia */
+  padding-bottom: calc(1.5rem + 0.75rem - 0.5rem);
   overflow-y: auto;
 }
 
@@ -466,6 +474,11 @@ a {
 
   .opis {
     overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .ramka__zdjecie {
+    object-position: 50% 50%;
   }
 }
 
