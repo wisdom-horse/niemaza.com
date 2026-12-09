@@ -59,7 +59,7 @@ const ALBUMS = [
 ];
 
 /*
-  Adresy plików jednego zdjęcia. Wersje mini/male/srednie/duze (WebP) tworzy serwer
+  Adresy plików jednego zdjęcia. Wersje spod/mini/male/srednie/duze (WebP) tworzy serwer
   podczas wdrożenia (narzedzia/zdjecia.py). Na Twoim komputerze ich nie ma –
   wtedy strona sama sięga po oryginalny JPG.
 */
@@ -76,6 +76,7 @@ function zdjecie(album, nr) {
   const v = `?v=${WERSJA}`;
   return {
     oryginal: `photos/${nazwa}.jpg${v}`,
+    spod: `photos/spod/${nazwa}.webp${v}`,
     mini: `photos/mini/${nazwa}.webp${v}`,
     male: `photos/male/${nazwa}.webp${v}`,
     srcset: `photos/srednie/${nazwa}.webp${v} 1280w, photos/duze/${nazwa}.webp${v} 2000w`,

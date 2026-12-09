@@ -53,12 +53,12 @@ function stworzStos(album, i) {
 }
 
 // Okładka dostaje wersję dopasowaną do ekranu (stos ma najwyżej 280 px szerokości),
-// zdjęcia pod spodem – najmniejszą i z niższym priorytetem, bo prawie ich nie widać.
+// zdjęcia pod spodem – mocniej skompresowaną i z niższym priorytetem, bo prawie ich nie widać.
 function karta(album, nr, klasa, alt = "", okladka = false) {
   const z = zdjecie(album, nr);
   const zrodla = okladka
     ? `src="${z.male}" srcset="${z.mini} 400w, ${z.male} 560w" sizes="280px" fetchpriority="high"`
-    : `src="${z.mini}" fetchpriority="low"`;
+    : `src="${z.spod}" fetchpriority="low"`;
   // gdy miniatury nie ma (np. podgląd na komputerze), bierzemy oryginalny JPG
   return `<span class="karta ${klasa}"><img ${zrodla} alt="${alt}" width="560" height="373"
     decoding="async" onerror="this.onerror = null; this.removeAttribute('srcset'); this.src = '${z.oryginal}'"></span>`;
