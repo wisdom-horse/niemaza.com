@@ -123,7 +123,11 @@ a {
 
 /* ---------- 4. Stos zdjęć ---------- */
 
+/* Stos jest niewidoczny, dopóki wszystkie jego zdjęcia nie są gotowe do narysowania
+   (home.js) – pojawia się w całości, nigdy z pustą czy czarną kartą. */
 .stos {
+  opacity: 0;
+  transition: opacity 0.4s ease;
   position: relative;
   left: var(--dx, 0);
   top: var(--dy, 0);
@@ -132,6 +136,10 @@ a {
   width: min(100%, 280px, max(130px, calc((100vh - 400px) / 2)));
   width: min(100%, 280px, max(130px, calc((100dvh - 400px) / 2)));
   text-align: center;
+}
+
+.stos--gotowy {
+  opacity: 1;
 }
 
 .stos__karty {
@@ -149,13 +157,8 @@ a {
   inset: 0;
   background: #000;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  opacity: 0; /* niewidoczna, dopóki zdjęcie nie jest gotowe (home.js) */
-  transition: transform 0.6s var(--plynnie), opacity 0.3s ease;
+  transition: transform 0.6s var(--plynnie);
   will-change: transform;
-}
-
-.karta--gotowa {
-  opacity: 1;
 }
 
 .karta img {
@@ -245,24 +248,24 @@ a {
 }
 
 .intro .omnie,
-.intro .stopka,
-.intro .stos {
+.intro .stopka {
   opacity: 0;
 }
 
-.intro .stos {
+/* stosy w intro czekają na koniec intro (a każdy i tak dopiero na swoje zdjęcia) */
+.intro:not(.intro-koniec) .stos {
+  opacity: 0;
   transform: translateY(4px);
 }
 
 .intro.intro-koniec .omnie,
-.intro.intro-koniec .stopka,
-.intro.intro-koniec .stos {
+.intro.intro-koniec .stopka {
   opacity: 1;
-  transform: none;
-  transition: opacity 1.4s ease, transform 1.8s var(--plynnie);
+  transition: opacity 1.4s ease;
 }
 
 .intro.intro-koniec .stos {
+  transition: opacity 1.4s ease, transform 1.8s var(--plynnie);
   transition-delay: calc(var(--i) * 90ms);
 }
 

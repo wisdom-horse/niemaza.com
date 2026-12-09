@@ -3,18 +3,18 @@
 const scena = document.getElementById("scena");
 const MIEJSCA = ["a", "b", "c", "d", "e", "f"]; // pola siatki wokół logo (style.css)
 
-const gotoweKarty = []; // obietnice: każda spełnia się, gdy zdjęcie karty da się narysować
+const gotoweStosy = []; // obietnice: każda spełnia się, gdy wszystkie zdjęcia stosu da się narysować
 
 ALBUMS.forEach((album, i) => scena.append(stworzStos(album, i)));
 
 // Animacja wejścia (tylko przy pierwszym otwarciu – patrz skrypt w index.html):
-// najpierw samo logo, a gdy wszystkie zdjęcia stosów są gotowe, spokojnie pojawia się reszta.
+// najpierw samo logo, a gdy wszystkie stosy są gotowe, spokojnie pojawia się reszta.
 if (document.documentElement.classList.contains("intro")) {
   const start = performance.now();
   const MIN_CZAS_LOGO = 1000; // logo jest samo co najmniej przez sekundę
   const MAKS_CZEKANIE = 6000; // przy bardzo wolnym łączu nie czekamy w nieskończoność
 
-  Promise.race([Promise.all(gotoweKarty), czekaj(MAKS_CZEKANIE)])
+  Promise.race([Promise.all(gotoweStosy), czekaj(MAKS_CZEKANIE)])
     .then(() => czekaj(MIN_CZAS_LOGO - (performance.now() - start)))
     .then(() => document.documentElement.classList.add("intro-koniec"));
 }
@@ -36,10 +36,21 @@ function stworzStos(album, i) {
     <span class="stos__tytul">${album.title}</span>
     <span class="stos__liczba">${album.count} ${odmianaZdjec(album.count)}</span>
   `;
-  const karty = stos.querySelector(".stos__karty");
-  if (podSpodem[1]) karty.append(karta(album, podSpodem[1], "karta--3"));
-  if (podSpodem[0]) karty.append(karta(album, podSpodem[0], "karta--2"));
-  karty.append(karta(album, album.cover, "karta--1", album.title, true));
+  const karty = [
+    podSpodem[1] && karta(album, podSpodem[1], "karta--3"),
+    podSpodem[0] && karta(album, podSpodem[0], "karta--2"),
+    karta(album, album.cover, "karta--1", album.title, true),
+  ].filter(Boolean);
+  stos.querySelector(".stos__karty").append(...karty.map((k) => k.span));
+
+  // Stos pokazuje się w całości, dopiero gdy wszystkie jego zdjęcia są gotowe.
+  // Gdy są już w pamięci (np. powrót z galerii) – od razu, bez żadnego przenikania.
+  if (karty.every((k) => k.odRazu)) {
+    stos.classList.add("stos--gotowy");
+    gotoweStosy.push(Promise.resolve());
+  } else {
+    gotoweStosy.push(Promise.all(karty.map((k) => k.gotowa)).then(() => stos.classList.add("stos--gotowy")));
+  }
 
   // po najechaniu pobieramy pierwsze zdjęcie galerii w pełnej jakości – po kliknięciu już czeka
   const pobierzGalerie = () => {
@@ -53,8 +64,8 @@ function stworzStos(album, i) {
   return stos;
 }
 
-// Jedna karta stosu. Zasada: karta jest niewidoczna, dopóki jej zdjęcie nie jest
-// w pełni gotowe do narysowania – nigdy nie widać pustej ani czarnej karty.
+// Jedna karta stosu. Zwraca element i obietnicę, która spełnia się, gdy zdjęcie
+// jest pobrane i zdekodowane (gotowe do narysowania bez pustej klatki).
 // Okładka dostaje wersję dopasowaną do ekranu (stos ma najwyżej 280 px szerokości),
 // zdjęcia pod spodem – mocniej skompresowaną i z niższym priorytetem, bo prawie ich nie widać.
 function karta(album, nr, klasa, alt = "", okladka = false) {
@@ -73,31 +84,21 @@ function karta(album, nr, klasa, alt = "", okladka = false) {
   img.src = okladka ? z.male : z.spod;
   span.append(img);
 
-  // zdjęcie już w pamięci przeglądarki (np. powrót z galerii) – karta widoczna od razu
-  if (img.complete && img.naturalWidth) {
-    span.classList.add("karta--gotowa");
-    gotoweKarty.push(Promise.resolve());
-    return span;
-  }
+  // zdjęcie już w pamięci przeglądarki (np. powrót z galerii)
+  const odRazu = img.complete && img.naturalWidth > 0;
 
-  gotoweKarty.push(
-    new Promise((gotowe) => {
-      img.addEventListener("load", function wczytane() {
-        img.decode()
-          .catch(() => {})
-          .then(() => {
-            span.classList.add("karta--gotowa");
-            gotowe();
-          });
+  const gotowa = odRazu
+    ? Promise.resolve()
+    : new Promise((gotowe) => {
+        img.addEventListener("load", () => img.decode().catch(() => {}).then(gotowe));
+        img.addEventListener("error", () => {
+          if (img.src.endsWith(z.oryginal)) return gotowe(); // nie ma nawet oryginału – nie blokujemy stosu
+          img.removeAttribute("srcset"); // brak wersji WebP (np. podgląd na komputerze) – oryginalny JPG
+          img.src = z.oryginal;
+        });
       });
-      img.addEventListener("error", function blad() {
-        if (img.src.endsWith(z.oryginal)) return gotowe(); // nie ma nawet oryginału – karta zostaje ukryta
-        img.removeAttribute("srcset"); // brak wersji WebP (np. podgląd na komputerze) – oryginalny JPG
-        img.src = z.oryginal;
-      });
-    })
-  );
-  return span;
+
+  return { span, gotowa, odRazu };
 }
 
 function czekaj(ms) {
