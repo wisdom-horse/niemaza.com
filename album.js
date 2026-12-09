@@ -55,7 +55,8 @@ function otworzGalerie(album, startowe) {
     if (Math.abs(przesuniecie) > 40) (przesuniecie < 0 ? dalej : wstecz)();
   });
 
-  // Zamykanie: treść galerii gaśnie, dopiero potem otwiera się strona główna.
+  // Zamykanie: treść galerii gaśnie, a strona główna w tym samym czasie już się wczytuje
+  // (przeglądarka trzyma na ekranie galerię, dopóki główna nie jest gotowa).
   for (const link of document.querySelectorAll('a[href="/"]')) {
     link.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return; // otwieranie w nowej karcie – bez animacji
@@ -68,7 +69,7 @@ function otworzGalerie(album, startowe) {
     if (document.body.classList.contains("zamykanie")) return;
     sessionStorage.setItem("powrot", "1");
     document.body.classList.add("zamykanie");
-    setTimeout(() => (location.href = "/"), PRZEJSCIE.czas > 1 ? 300 : 0);
+    setTimeout(() => (location.href = "/"), PRZEJSCIE.czas > 1 ? 120 : 0);
   }
 
   // Gdy ktoś wróci do galerii przyciskiem „wstecz” przeglądarki, strona może zostać

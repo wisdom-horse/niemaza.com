@@ -22,9 +22,12 @@
       document.documentElement.classList.add("intro");
     }
     // powrót z galerii przez „wszystkie albumy” – krótkie, spokojne pojawienie się
+    // (gdy jest intro, ono samo zajmuje się pojawianiem)
     if (sessionStorage.getItem("powrot")) {
       sessionStorage.removeItem("powrot");
-      document.documentElement.classList.add("powrot");
+      if (!document.documentElement.classList.contains("intro")) {
+        document.documentElement.classList.add("powrot");
+      }
     }
   </script>
 </head>

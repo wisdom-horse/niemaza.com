@@ -18,6 +18,13 @@ if (document.documentElement.classList.contains("intro")) {
     .then(() => document.documentElement.classList.add("intro-koniec"));
 }
 
+// Powrót z galerii: pokazujemy stronę dopiero, gdy zdjęcia są gotowe – żadna karta
+// nie mignie na czarno. Zwykle są już w pamięci, więc to ułamek sekundy.
+if (document.documentElement.classList.contains("powrot")) {
+  Promise.race([wczytane(scena.querySelectorAll("img")), czekaj(800)])
+    .then(() => document.documentElement.classList.add("powrot-gotowe"));
+}
+
 function stworzStos(album, i) {
   // na wierzchu okładka, pod nią dwa kolejne zdjęcia z albumu
   const podSpodem = [];
