@@ -58,19 +58,6 @@ a {
   text-decoration: none;
 }
 
-/* Przejście między stronami (wejście do galerii i powrót na główną): stara strona
-   płynnie przenika się z nową. Działa w Chrome, Edge i Safari; inne przeglądarki
-   po prostu otwierają stronę bez animacji. */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.45s;
-  animation-timing-function: ease;
-}
-
 .logo {
   margin: 0;
   font-family: "ArbutusSlab", serif;
@@ -242,6 +229,12 @@ a {
    Klasy "intro" i "intro-koniec" ustawiają index.html i home.js.
    Najpierw samo logo, a gdy zdjęcia są wczytane – spokojnie dochodzi reszta. */
 
+/* Powrót z galerii: strona główna spokojnie się pojawia (klasę "powrot" ustawia index.html) */
+.powrot .scena,
+.powrot .stopka {
+  animation: pojaw 0.4s ease both;
+}
+
 .intro .logo--duze {
   animation: pojaw 1.2s ease both;
 }
@@ -375,6 +368,13 @@ a {
 .strzalka:focus-visible {
   background: rgba(18, 18, 18, 0.7);
   border-color: var(--tekst);
+}
+
+/* Zamykanie galerii: treść gaśnie, potem otwiera się strona główna (album.js) */
+.strona-albumu.zamykanie .naglowek,
+.strona-albumu.zamykanie .album {
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .licznik {
@@ -514,9 +514,6 @@ a {
 
 /* osoby, które wyłączyły animacje w systemie, dostają wersję bez ruchu */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*),
   *,
   *::before,
   *::after {

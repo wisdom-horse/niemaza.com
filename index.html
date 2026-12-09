@@ -21,6 +21,11 @@
       sessionStorage.setItem("intro", "1");
       document.documentElement.classList.add("intro");
     }
+    // powrót z galerii przez „wszystkie albumy” – krótkie, spokojne pojawienie się
+    if (sessionStorage.getItem("powrot")) {
+      sessionStorage.removeItem("powrot");
+      document.documentElement.classList.add("powrot");
+    }
   </script>
 </head>
 <body class="strona-glowna">
