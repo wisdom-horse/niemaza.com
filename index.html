@@ -15,19 +15,14 @@
   <link rel="preload" href="fonts/Lato-Light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css"> <!-- przy wdrożeniu wklejany do strony (narzedzia/strona.py) -->
   <script>
-    // Animacja wejścia tylko przy pierwszym otwarciu strony w tej karcie.
-    // Przy powrocie z galerii wszystko jest już wczytane, więc pokazujemy od razu.
+    // Pierwsze otwarcie strony w tej karcie: animacja wejścia (intro).
+    // Każde kolejne (powrót z galerii, odświeżenie): strona czeka ukryta, aż zdjęcia
+    // stosów będą gotowe, i pojawia się cała naraz (home.js zdejmuje klasę "czeka").
     if (!sessionStorage.getItem("intro")) {
       sessionStorage.setItem("intro", "1");
       document.documentElement.classList.add("intro");
-    }
-    // powrót z galerii przez „wszystkie albumy” – krótkie, spokojne pojawienie się
-    // (gdy jest intro, ono samo zajmuje się pojawianiem)
-    if (sessionStorage.getItem("powrot")) {
-      sessionStorage.removeItem("powrot");
-      if (!document.documentElement.classList.contains("intro")) {
-        document.documentElement.classList.add("powrot");
-      }
+    } else {
+      document.documentElement.classList.add("czeka");
     }
   </script>
 </head>

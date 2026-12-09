@@ -67,7 +67,6 @@ function otworzGalerie(album, startowe) {
 
   function zamknij() {
     if (document.body.classList.contains("zamykanie")) return;
-    sessionStorage.setItem("powrot", "1");
     document.body.classList.add("zamykanie");
     setTimeout(() => (location.href = "/"), PRZEJSCIE.czas > 1 ? 120 : 0);
   }

@@ -7,16 +7,24 @@ const gotoweStosy = []; // obietnice: każda spełnia się, gdy wszystkie zdjęc
 
 ALBUMS.forEach((album, i) => scena.append(stworzStos(album, i)));
 
-// Animacja wejścia (tylko przy pierwszym otwarciu – patrz skrypt w index.html):
-// najpierw samo logo, a gdy wszystkie stosy są gotowe, spokojnie pojawia się reszta.
-if (document.documentElement.classList.contains("intro")) {
+const html = document.documentElement;
+const MAKS_CZEKANIE = 6000; // przy bardzo wolnym łączu nie czekamy w nieskończoność
+const wszystkieStosy = Promise.race([Promise.all(gotoweStosy), czekaj(MAKS_CZEKANIE)]);
+
+// Pierwsze otwarcie (patrz skrypt w index.html): najpierw samo logo,
+// a gdy wszystkie stosy są gotowe, spokojnie pojawia się reszta.
+if (html.classList.contains("intro")) {
   const start = performance.now();
   const MIN_CZAS_LOGO = 1000; // logo jest samo co najmniej przez sekundę
-  const MAKS_CZEKANIE = 6000; // przy bardzo wolnym łączu nie czekamy w nieskończoność
-
-  Promise.race([Promise.all(gotoweStosy), czekaj(MAKS_CZEKANIE)])
+  wszystkieStosy
     .then(() => czekaj(MIN_CZAS_LOGO - (performance.now() - start)))
-    .then(() => document.documentElement.classList.add("intro-koniec"));
+    .then(() => html.classList.add("intro-koniec"));
+}
+
+// Kolejne wejścia: cała strona pojawia się naraz, gdy zdjęcia są gotowe
+// (zwykle od razu – są w pamięci przeglądarki).
+if (html.classList.contains("czeka")) {
+  wszystkieStosy.then(() => requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove("czeka"))));
 }
 
 function stworzStos(album, i) {

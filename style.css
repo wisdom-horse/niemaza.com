@@ -237,10 +237,20 @@ a {
    Klasy "intro" i "intro-koniec" ustawiają index.html i home.js.
    Najpierw samo logo, a gdy zdjęcia są wczytane – spokojnie dochodzi reszta. */
 
-/* Powrót z galerii: strona główna spokojnie się pojawia (klasę "powrot" ustawia index.html) */
-.powrot .scena,
-.powrot .stopka {
-  animation: pojaw 0.4s ease both;
+/* Kolejne wejścia (bez intro): logo, tekst, stosy i stopka czekają ukryte, aż wszystkie
+   zdjęcia stosów są gotowe, i spokojnie pojawiają się razem (index.html, home.js). */
+.strona-glowna .scena,
+.strona-glowna .stopka {
+  transition: opacity 0.4s ease;
+}
+
+.czeka .scena,
+.czeka .stopka {
+  opacity: 0;
+}
+
+.czeka .stos {
+  transition: none; /* stosy pojawiają się razem z całą stroną, nie każdy osobno */
 }
 
 .intro .logo--duze {
