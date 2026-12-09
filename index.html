@@ -15,11 +15,14 @@
   <link rel="preload" href="fonts/Lato-Light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css"> <!-- przy wdrożeniu wklejany do strony (narzedzia/strona.py) -->
   <script>
-    // Animacja wejścia tylko przy pierwszym otwarciu strony w tej karcie.
-    // Przy powrocie z galerii wszystko jest już wczytane, więc pokazujemy od razu.
+    // Pierwsze otwarcie strony w tej karcie: animacja wejścia (intro).
+    // Każde kolejne (powrót z galerii, odświeżenie): strona czeka ukryta, aż zdjęcia
+    // stosów będą gotowe, i pojawia się cała naraz (home.js zdejmuje klasę "czeka").
     if (!sessionStorage.getItem("intro")) {
       sessionStorage.setItem("intro", "1");
       document.documentElement.classList.add("intro");
+    } else {
+      document.documentElement.classList.add("czeka");
     }
   </script>
 </head>
@@ -28,7 +31,7 @@
   <main class="scena" id="scena">
     <div class="srodek">
       <h1 class="logo logo--duze">niemaza+co.</h1>
-      <p class="omnie">fotografuję od ponad 10 lat. pomagam ludziom uwiecznić ważne dla Nich chwile.</p>
+      <p class="omnie">Od ponad 10 lat pomagam ludziom uwiecznić ważne dla Nich chwile.</p>
     </div>
     <!-- stosy z albumami dokłada home.js na podstawie albums.js -->
   </main>

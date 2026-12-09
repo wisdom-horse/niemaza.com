@@ -123,7 +123,11 @@ a {
 
 /* ---------- 4. Stos zdjęć ---------- */
 
+/* Stos jest niewidoczny, dopóki wszystkie jego zdjęcia nie są gotowe do narysowania
+   (home.js) – pojawia się w całości, nigdy z pustą czy czarną kartą. */
 .stos {
+  opacity: 0;
+  transition: opacity 0.4s ease;
   position: relative;
   left: var(--dx, 0);
   top: var(--dy, 0);
@@ -132,6 +136,10 @@ a {
   width: min(100%, 280px, max(130px, calc((100vh - 400px) / 2)));
   width: min(100%, 280px, max(130px, calc((100dvh - 400px) / 2)));
   text-align: center;
+}
+
+.stos--gotowy {
+  opacity: 1;
 }
 
 .stos__karty {
@@ -229,29 +237,45 @@ a {
    Klasy "intro" i "intro-koniec" ustawiają index.html i home.js.
    Najpierw samo logo, a gdy zdjęcia są wczytane – spokojnie dochodzi reszta. */
 
+/* Kolejne wejścia (bez intro): logo, tekst, stosy i stopka czekają ukryte, aż wszystkie
+   zdjęcia stosów są gotowe, i spokojnie pojawiają się razem (index.html, home.js). */
+.strona-glowna .scena,
+.strona-glowna .stopka {
+  transition: opacity 0.4s ease;
+}
+
+.czeka .scena,
+.czeka .stopka {
+  opacity: 0;
+}
+
+.czeka .stos {
+  transition: none; /* stosy pojawiają się razem z całą stroną, nie każdy osobno */
+}
+
 .intro .logo--duze {
   animation: pojaw 1.2s ease both;
 }
 
 .intro .omnie,
-.intro .stopka,
-.intro .stos {
+.intro .stopka {
   opacity: 0;
 }
 
-.intro .stos {
+/* stosy w intro czekają na koniec intro (a każdy i tak dopiero na swoje zdjęcia) */
+.intro:not(.intro-koniec) .stos {
+  opacity: 0;
   transform: translateY(4px);
 }
 
 .intro.intro-koniec .omnie,
-.intro.intro-koniec .stopka,
-.intro.intro-koniec .stos {
+.intro.intro-koniec .stopka {
   opacity: 1;
-  transform: none;
-  transition: opacity 1.4s ease, transform 1.8s var(--plynnie);
+  transition: opacity 1.4s ease;
 }
 
 .intro.intro-koniec .stos {
+  transition: opacity 1.4s ease, transform 1.8s var(--plynnie);
   transition-delay: calc(var(--i) * 90ms);
 }
 
@@ -362,6 +386,13 @@ a {
 .strzalka:focus-visible {
   background: rgba(18, 18, 18, 0.7);
   border-color: var(--tekst);
+}
+
+/* Zamykanie galerii: treść gaśnie, potem otwiera się strona główna (album.js) */
+.strona-albumu.zamykanie .naglowek,
+.strona-albumu.zamykanie .album {
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 .licznik {

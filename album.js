@@ -44,7 +44,7 @@ function otworzGalerie(album, startowe) {
   document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") wstecz();
     if (e.key === "ArrowRight") dalej();
-    if (e.key === "Escape") location.href = "/";
+    if (e.key === "Escape") zamknij();
   });
 
   // przesuwanie palcem na telefonie
@@ -53,6 +53,28 @@ function otworzGalerie(album, startowe) {
   ramka.addEventListener("touchend", (e) => {
     const przesuniecie = e.changedTouches[0].clientX - dotykX;
     if (Math.abs(przesuniecie) > 40) (przesuniecie < 0 ? dalej : wstecz)();
+  });
+
+  // Zamykanie: treść galerii gaśnie, a strona główna w tym samym czasie już się wczytuje
+  // (przeglądarka trzyma na ekranie galerię, dopóki główna nie jest gotowa).
+  for (const link of document.querySelectorAll('a[href="/"]')) {
+    link.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // otwieranie w nowej karcie – bez animacji
+      e.preventDefault();
+      zamknij();
+    });
+  }
+
+  function zamknij() {
+    if (document.body.classList.contains("zamykanie")) return;
+    document.body.classList.add("zamykanie");
+    setTimeout(() => (location.href = "/"), PRZEJSCIE.czas > 1 ? 120 : 0);
+  }
+
+  // Gdy ktoś wróci do galerii przyciskiem „wstecz” przeglądarki, strona może zostać
+  // przywrócona z pamięci razem z wygaszeniem – wtedy pokazujemy ją z powrotem.
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) document.body.classList.remove("zamykanie");
   });
 
   function wypelnijOpis() {
