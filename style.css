@@ -58,6 +58,19 @@ a {
   text-decoration: none;
 }
 
+/* Przejście między stronami (wejście do galerii i powrót na główną): stara strona
+   płynnie przenika się z nową. Działa w Chrome, Edge i Safari; inne przeglądarki
+   po prostu otwierają stronę bez animacji. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: ease;
+}
+
 .logo {
   margin: 0;
   font-family: "ArbutusSlab", serif;
@@ -501,6 +514,9 @@ a {
 
 /* osoby, które wyłączyły animacje w systemie, dostają wersję bez ruchu */
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
   *,
   *::before,
   *::after {

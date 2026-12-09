@@ -59,9 +59,11 @@ function karta(album, nr, klasa, alt = "", okladka = false) {
   const zrodla = okladka
     ? `src="${z.male}" srcset="${z.mini} 400w, ${z.male} 560w" sizes="280px" fetchpriority="high"`
     : `src="${z.spod}" fetchpriority="low"`;
-  // gdy miniatury nie ma (np. podgląd na komputerze), bierzemy oryginalny JPG
+  // Okładki rysujemy od razu w pierwszej klatce (decoding="sync"): przy powrocie z galerii
+  // są już w pamięci i nie mogą mignąć pustą kartą podczas przenikania stron.
+  // Gdy miniatury nie ma (np. podgląd na komputerze), bierzemy oryginalny JPG.
   return `<span class="karta ${klasa}"><img ${zrodla} alt="${alt}" width="560" height="373"
-    decoding="async" onerror="this.onerror = null; this.removeAttribute('srcset'); this.src = '${z.oryginal}'"></span>`;
+    decoding="${okladka ? "sync" : "async"}" onerror="this.onerror = null; this.removeAttribute('srcset'); this.src = '${z.oryginal}'"></span>`;
 }
 
 // czekamy aż zdjęcia będą pobrane i zdekodowane – wtedy pojawiają się bez szarpnięcia
